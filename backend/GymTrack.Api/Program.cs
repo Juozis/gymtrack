@@ -1,5 +1,8 @@
+using System.Text.Json.Serialization;
 using GymTrack.Api.Data;
+using GymTrack.Api.Services;
 using Microsoft.EntityFrameworkCore;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +17,8 @@ builder.Services.AddDbContext<GymTrackDbContext>(options =>
             return Task.CompletedTask;
         }));
 
+builder.Services.AddScoped<IExerciseService, ExerciseService>();
+
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
@@ -27,6 +32,7 @@ using (var scope = app.Services.CreateScope())
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MapScalarApiReference();
 }
 
 app.UseHttpsRedirection();
