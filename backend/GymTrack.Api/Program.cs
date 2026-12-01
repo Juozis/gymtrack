@@ -1,3 +1,4 @@
+using System.Reflection;
 using GymTrack.Api.Data;
 using GymTrack.Api.Exceptions;
 using GymTrack.Api.Services;
@@ -34,8 +35,11 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
+var isOpenApiGeneration = Assembly.GetEntryAssembly()?.GetName().Name == "GetDocument.Insider";
+
+if (!isOpenApiGeneration)
 {
+    using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<GymTrackDbContext>();
     db.Database.Migrate();
 }

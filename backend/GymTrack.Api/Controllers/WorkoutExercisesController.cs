@@ -12,7 +12,8 @@ public class WorkoutExercisesController(IWorkoutExerciseService workoutExerciseS
 {
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [EndpointSummary("List exercises in a workout")]
     public async Task<ActionResult<List<WorkoutExerciseDto>>> GetAll(int workoutId)
     {
         var workoutExercises = await workoutExerciseService.GetAllAsync(workoutId);
@@ -21,7 +22,8 @@ public class WorkoutExercisesController(IWorkoutExerciseService workoutExerciseS
 
     [HttpGet("{id:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [EndpointSummary("Get an exercise in a workout")]
     public async Task<ActionResult<WorkoutExerciseDto>> GetById(int workoutId, int id)
     {
         return Ok(WithLinks(await workoutExerciseService.GetByIdAsync(workoutId, id)));
@@ -29,10 +31,11 @@ public class WorkoutExercisesController(IWorkoutExerciseService workoutExerciseS
 
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
-    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    [EndpointSummary("Add an exercise to a workout")]
     public async Task<ActionResult<WorkoutExerciseDto>> Create(int workoutId, [FromBody] CreateWorkoutExerciseDto dto)
     {
         var created = await workoutExerciseService.CreateAsync(workoutId, dto);
@@ -41,10 +44,11 @@ public class WorkoutExercisesController(IWorkoutExerciseService workoutExerciseS
 
     [HttpPut("{id:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
-    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    [EndpointSummary("Update an exercise in a workout")]
     public async Task<ActionResult<WorkoutExerciseDto>> Update(int workoutId, int id, [FromBody] UpdateWorkoutExerciseDto dto)
     {
         return Ok(WithLinks(await workoutExerciseService.UpdateAsync(workoutId, id, dto)));
@@ -52,7 +56,8 @@ public class WorkoutExercisesController(IWorkoutExerciseService workoutExerciseS
 
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [EndpointSummary("Remove an exercise from a workout")]
     public async Task<IActionResult> Delete(int workoutId, int id)
     {
         await workoutExerciseService.DeleteAsync(workoutId, id);

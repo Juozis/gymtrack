@@ -13,7 +13,8 @@ public class ExercisesController(IExerciseService exerciseService) : ControllerB
 {
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [EndpointSummary("List exercises, optionally filtered by muscle group")]
     public async Task<ActionResult<List<ExerciseDto>>> GetAll([FromQuery] MuscleGroup? muscleGroup)
     {
         var exercises = await exerciseService.GetAllAsync(muscleGroup);
@@ -22,7 +23,8 @@ public class ExercisesController(IExerciseService exerciseService) : ControllerB
 
     [HttpGet("{id:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [EndpointSummary("Get an exercise")]
     public async Task<ActionResult<ExerciseDto>> GetById(int id)
     {
         return Ok(WithLinks(await exerciseService.GetByIdAsync(id)));
@@ -30,8 +32,9 @@ public class ExercisesController(IExerciseService exerciseService) : ControllerB
 
     [HttpGet("{id:int}/progress")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [EndpointSummary("Get progress report for an exercise")]
     public async Task<ActionResult<ExerciseProgressDto>> GetProgress(
         int id, [FromQuery] ExerciseProgressQueryParameters parameters)
     {
@@ -40,9 +43,10 @@ public class ExercisesController(IExerciseService exerciseService) : ControllerB
 
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
-    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    [EndpointSummary("Create an exercise")]
     public async Task<ActionResult<ExerciseDto>> Create([FromBody] CreateExerciseDto dto)
     {
         var created = await exerciseService.CreateAsync(dto);
@@ -51,10 +55,11 @@ public class ExercisesController(IExerciseService exerciseService) : ControllerB
 
     [HttpPut("{id:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
-    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    [EndpointSummary("Update an exercise")]
     public async Task<ActionResult<ExerciseDto>> Update(int id, [FromBody] UpdateExerciseDto dto)
     {
         return Ok(WithLinks(await exerciseService.UpdateAsync(id, dto)));
@@ -62,8 +67,9 @@ public class ExercisesController(IExerciseService exerciseService) : ControllerB
 
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [EndpointSummary("Delete an exercise")]
     public async Task<IActionResult> Delete(int id)
     {
         await exerciseService.DeleteAsync(id);
