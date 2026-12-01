@@ -7,7 +7,7 @@ public record WorkoutQueryParameters : IValidatableObject
     public DateOnly? From { get; init; }
     public DateOnly? To { get; init; }
 
-    [Range(1, int.MaxValue)]
+    [Range(1, 10000)]
     public int Page { get; init; } = 1;
 
     [Range(1, 50)]

@@ -66,7 +66,7 @@ public class ExerciseService(GymTrackDbContext db) : IExerciseService
             ?? throw new NotFoundException($"Exercise with id {id} was not found.");
 
         if (await db.WorkoutExercises.AnyAsync(we => we.ExerciseId == id))
-            throw new ConflictException($"Exercise '{exercise.Name}' cannot be deleted because it is used in existing workouts.");;
+            throw new ConflictException($"Exercise '{exercise.Name}' cannot be deleted because it is used in existing workouts.");
 
         db.Exercises.Remove(exercise);
         await db.SaveChangesAsync();
