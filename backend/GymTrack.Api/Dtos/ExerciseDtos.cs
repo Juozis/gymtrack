@@ -3,7 +3,7 @@ using GymTrack.Api.Entities;
 
 namespace GymTrack.Api.Dtos;
 
-public record ExerciseDto
+public record ExerciseDto : Resource
 {
     public int Id { get; init; }
     public string Name { get; init; } = string.Empty;

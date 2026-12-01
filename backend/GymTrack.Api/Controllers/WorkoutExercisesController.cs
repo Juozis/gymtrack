@@ -15,7 +15,8 @@ public class WorkoutExercisesController(IWorkoutExerciseService workoutExerciseS
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<List<WorkoutExerciseDto>>> GetAll(int workoutId)
     {
-        return Ok(await workoutExerciseService.GetAllAsync(workoutId));
+        var workoutExercises = await workoutExerciseService.GetAllAsync(workoutId);
+        return Ok(workoutExercises.Select(WithLinks).ToList());
     }
 
     [HttpGet("{id:int}")]
@@ -23,7 +24,7 @@ public class WorkoutExercisesController(IWorkoutExerciseService workoutExerciseS
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<WorkoutExerciseDto>> GetById(int workoutId, int id)
     {
-        return Ok(await workoutExerciseService.GetByIdAsync(workoutId, id));
+        return Ok(WithLinks(await workoutExerciseService.GetByIdAsync(workoutId, id)));
     }
 
     [HttpPost]
@@ -35,7 +36,7 @@ public class WorkoutExercisesController(IWorkoutExerciseService workoutExerciseS
     public async Task<ActionResult<WorkoutExerciseDto>> Create(int workoutId, [FromBody] CreateWorkoutExerciseDto dto)
     {
         var created = await workoutExerciseService.CreateAsync(workoutId, dto);
-        return CreatedAtAction(nameof(GetById), new { workoutId, id = created.Id }, created);
+        return CreatedAtAction(nameof(GetById), new { workoutId, id = created.Id }, WithLinks(created));
     }
 
     [HttpPut("{id:int}")]
@@ -46,7 +47,7 @@ public class WorkoutExercisesController(IWorkoutExerciseService workoutExerciseS
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<ActionResult<WorkoutExerciseDto>> Update(int workoutId, int id, [FromBody] UpdateWorkoutExerciseDto dto)
     {
-        return Ok(await workoutExerciseService.UpdateAsync(workoutId, id, dto));
+        return Ok(WithLinks(await workoutExerciseService.UpdateAsync(workoutId, id, dto)));
     }
 
     [HttpDelete("{id:int}")]
@@ -57,4 +58,14 @@ public class WorkoutExercisesController(IWorkoutExerciseService workoutExerciseS
         await workoutExerciseService.DeleteAsync(workoutId, id);
         return NoContent();
     }
+
+    private static WorkoutExerciseDto WithLinks(WorkoutExerciseDto we) => we with
+    {
+        Links = new Dictionary<string, LinkDto>
+        {
+            ["self"] = new($"/api/workouts/{we.WorkoutId}/exercises/{we.Id}"),
+            ["sets"] = new($"/api/workouts/{we.WorkoutId}/exercises/{we.Id}/sets"),
+            ["exercise"] = new($"/api/exercises/{we.ExerciseId}")
+        }
+    };
 }

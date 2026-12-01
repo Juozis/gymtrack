@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace GymTrack.Api.Dtos;
 
-public record WorkoutDto
+public record WorkoutDto : Resource
 {
     public int Id { get; init; }
     public DateOnly Date { get; init; }

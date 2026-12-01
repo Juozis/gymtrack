@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace GymTrack.Api.Dtos;
 
-public record WorkoutExerciseDto
+public record WorkoutExerciseDto : Resource
 {
     public int Id { get; init; }
     public int WorkoutId { get; init; }

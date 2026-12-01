@@ -16,7 +16,8 @@ public class ExercisesController(IExerciseService exerciseService) : ControllerB
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<List<ExerciseDto>>> GetAll([FromQuery] MuscleGroup? muscleGroup)
     {
-        return Ok(await exerciseService.GetAllAsync(muscleGroup));
+        var exercises = await exerciseService.GetAllAsync(muscleGroup);
+        return Ok(exercises.Select(WithLinks).ToList());
     }
 
     [HttpGet("{id:int}")]
@@ -24,7 +25,7 @@ public class ExercisesController(IExerciseService exerciseService) : ControllerB
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ExerciseDto>> GetById(int id)
     {
-        return Ok(await exerciseService.GetByIdAsync(id));
+        return Ok(WithLinks(await exerciseService.GetByIdAsync(id)));
     }
 
     [HttpGet("{id:int}/progress")]
@@ -45,7 +46,7 @@ public class ExercisesController(IExerciseService exerciseService) : ControllerB
     public async Task<ActionResult<ExerciseDto>> Create([FromBody] CreateExerciseDto dto)
     {
         var created = await exerciseService.CreateAsync(dto);
-        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+        return CreatedAtAction(nameof(GetById), new { id = created.Id }, WithLinks(created));
     }
 
     [HttpPut("{id:int}")]
@@ -56,7 +57,7 @@ public class ExercisesController(IExerciseService exerciseService) : ControllerB
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<ActionResult<ExerciseDto>> Update(int id, [FromBody] UpdateExerciseDto dto)
     {
-        return Ok(await exerciseService.UpdateAsync(id, dto));
+        return Ok(WithLinks(await exerciseService.UpdateAsync(id, dto)));
     }
 
     [HttpDelete("{id:int}")]
@@ -68,4 +69,13 @@ public class ExercisesController(IExerciseService exerciseService) : ControllerB
         await exerciseService.DeleteAsync(id);
         return NoContent();
     }
+
+    private static ExerciseDto WithLinks(ExerciseDto exercise) => exercise with
+    {
+        Links = new Dictionary<string, LinkDto>
+        {
+            ["self"] = new($"/api/exercises/{exercise.Id}"),
+            ["progress"] = new($"/api/exercises/{exercise.Id}/progress")
+        }
+    };
 }

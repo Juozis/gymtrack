@@ -1,6 +1,6 @@
 namespace GymTrack.Api.Dtos;
 
-public record PagedResponse<T>
+public record PagedResponse<T> : Resource
 {
     public IReadOnlyList<T> Items { get; init; } = [];
     public int Page { get; init; }

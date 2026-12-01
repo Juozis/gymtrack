@@ -15,7 +15,8 @@ public class ExerciseSetsController(IExerciseSetService exerciseSetService) : Co
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<List<ExerciseSetDto>>> GetAll(int workoutId, int workoutExerciseId)
     {
-        return Ok(await exerciseSetService.GetAllAsync(workoutId, workoutExerciseId));
+        var sets = await exerciseSetService.GetAllAsync(workoutId, workoutExerciseId);
+        return Ok(sets.Select(s => WithLinks(s, workoutId)).ToList());
     }
 
     [HttpGet("{id:int}")]
@@ -23,7 +24,7 @@ public class ExerciseSetsController(IExerciseSetService exerciseSetService) : Co
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ExerciseSetDto>> GetById(int workoutId, int workoutExerciseId, int id)
     {
-        return Ok(await exerciseSetService.GetByIdAsync(workoutId, workoutExerciseId, id));
+        return Ok(WithLinks(await exerciseSetService.GetByIdAsync(workoutId, workoutExerciseId, id), workoutId));
     }
 
     [HttpPost]
@@ -36,7 +37,8 @@ public class ExerciseSetsController(IExerciseSetService exerciseSetService) : Co
         int workoutId, int workoutExerciseId, [FromBody] CreateExerciseSetDto dto)
     {
         var created = await exerciseSetService.CreateAsync(workoutId, workoutExerciseId, dto);
-        return CreatedAtAction(nameof(GetById), new { workoutId, workoutExerciseId, id = created.Id }, created);
+        return CreatedAtAction(nameof(GetById), new { workoutId, workoutExerciseId, id = created.Id },
+            WithLinks(created, workoutId));
     }
 
     [HttpPut("{id:int}")]
@@ -48,7 +50,7 @@ public class ExerciseSetsController(IExerciseSetService exerciseSetService) : Co
     public async Task<ActionResult<ExerciseSetDto>> Update(
         int workoutId, int workoutExerciseId, int id, [FromBody] UpdateExerciseSetDto dto)
     {
-        return Ok(await exerciseSetService.UpdateAsync(workoutId, workoutExerciseId, id, dto));
+        return Ok(WithLinks(await exerciseSetService.UpdateAsync(workoutId, workoutExerciseId, id, dto), workoutId));
     }
 
     [HttpDelete("{id:int}")]
@@ -59,4 +61,12 @@ public class ExerciseSetsController(IExerciseSetService exerciseSetService) : Co
         await exerciseSetService.DeleteAsync(workoutId, workoutExerciseId, id);
         return NoContent();
     }
+
+    private static ExerciseSetDto WithLinks(ExerciseSetDto set, int workoutId) => set with
+    {
+        Links = new Dictionary<string, LinkDto>
+        {
+            ["self"] = new($"/api/workouts/{workoutId}/exercises/{set.WorkoutExerciseId}/sets/{set.Id}")
+        }
+    };
 }
