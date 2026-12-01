@@ -1,12 +1,17 @@
-using System.Text.Json.Serialization;
 using GymTrack.Api.Data;
+using GymTrack.Api.Exceptions;
 using GymTrack.Api.Services;
+using GymTrack.Api.Validation;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers(options =>
+        options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider()))
+    .ConfigureApiBehaviorOptions(options =>
+        options.InvalidModelStateResponseFactory = ValidationResponseFactory.Create);
 
 builder.Services.AddDbContext<GymTrackDbContext>(options => 
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default"))
@@ -19,6 +24,9 @@ builder.Services.AddDbContext<GymTrackDbContext>(options =>
 
 builder.Services.AddScoped<IExerciseService, ExerciseService>();
 
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
@@ -28,6 +36,9 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<GymTrackDbContext>();
     db.Database.Migrate();
 }
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 
 if (app.Environment.IsDevelopment())
 {

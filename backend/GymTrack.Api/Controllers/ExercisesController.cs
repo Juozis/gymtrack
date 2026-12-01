@@ -13,6 +13,7 @@ public class ExercisesController(IExerciseService exerciseService) : ControllerB
 {
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<List<ExerciseDto>>> GetAll([FromQuery] MuscleGroup? muscleGroup)
     {
         return Ok(await exerciseService.GetAllAsync(muscleGroup));
