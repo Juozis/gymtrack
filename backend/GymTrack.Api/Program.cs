@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Text.Json.Serialization;
 using GymTrack.Api.Data;
 using GymTrack.Api.Exceptions;
 using GymTrack.Api.Services;
@@ -12,7 +13,12 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers(options =>
         options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider()))
     .ConfigureApiBehaviorOptions(options =>
-        options.InvalidModelStateResponseFactory = ValidationResponseFactory.Create);
+        options.InvalidModelStateResponseFactory = ValidationResponseFactory.Create)
+    .AddJsonOptions(options =>
+        options.JsonSerializerOptions.NumberHandling = JsonNumberHandling.Strict);
+
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict);
 
 builder.Services.AddDbContext<GymTrackDbContext>(options => 
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default"))

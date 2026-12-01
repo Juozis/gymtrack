@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using GymTrack.Api.Entities;
+using Microsoft.AspNetCore.Mvc;
 
 namespace GymTrack.Api.Dtos;
 
@@ -24,7 +25,10 @@ public record ProgressEntryDto
 
 public record ExerciseProgressQueryParameters : IValidatableObject
 {
+    [FromQuery(Name = "from")]
     public DateOnly? From { get; init; }
+
+    [FromQuery(Name = "to")]
     public DateOnly? To { get; init; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
