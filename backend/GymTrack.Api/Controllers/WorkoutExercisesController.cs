@@ -1,0 +1,60 @@
+using GymTrack.Api.Dtos;
+using GymTrack.Api.Services;
+using Microsoft.AspNetCore.Mvc;
+
+namespace GymTrack.Api.Controllers;
+
+[ApiController]
+[Route("api/workouts/{workoutId:int}/exercises")]
+[Produces("application/json")]
+[Consumes("application/json")]
+public class WorkoutExercisesController(IWorkoutExerciseService workoutExerciseService) : ControllerBase
+{
+    [HttpGet]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<List<WorkoutExerciseDto>>> GetAll(int workoutId)
+    {
+        return Ok(await workoutExerciseService.GetAllAsync(workoutId));
+    }
+
+    [HttpGet("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<WorkoutExerciseDto>> GetById(int workoutId, int id)
+    {
+        return Ok(await workoutExerciseService.GetByIdAsync(workoutId, id));
+    }
+
+    [HttpPost]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<ActionResult<WorkoutExerciseDto>> Create(int workoutId, [FromBody] CreateWorkoutExerciseDto dto)
+    {
+        var created = await workoutExerciseService.CreateAsync(workoutId, dto);
+        return CreatedAtAction(nameof(GetById), new { workoutId, id = created.Id }, created);
+    }
+
+    [HttpPut("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<ActionResult<WorkoutExerciseDto>> Update(int workoutId, int id, [FromBody] UpdateWorkoutExerciseDto dto)
+    {
+        return Ok(await workoutExerciseService.UpdateAsync(workoutId, id, dto));
+    }
+
+    [HttpDelete("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Delete(int workoutId, int id)
+    {
+        await workoutExerciseService.DeleteAsync(workoutId, id);
+        return NoContent();
+    }
+}

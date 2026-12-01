@@ -14,6 +14,7 @@ public class GlobalExceptionHandler(
         {
             NotFoundException => (StatusCodes.Status404NotFound, "Resource not found"),
             ConflictException => (StatusCodes.Status409Conflict, "Conflict"),
+            UnprocessableException => (StatusCodes.Status422UnprocessableEntity, "Unprocessable request"),
             _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred")
         };
 

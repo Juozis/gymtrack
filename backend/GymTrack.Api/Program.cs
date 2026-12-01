@@ -24,6 +24,7 @@ builder.Services.AddDbContext<GymTrackDbContext>(options =>
 
 builder.Services.AddScoped<IExerciseService, ExerciseService>();
 builder.Services.AddScoped<IWorkoutService, WorkoutService>();
+builder.Services.AddScoped<IWorkoutExerciseService, WorkoutExerciseService>();
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
