@@ -27,6 +27,16 @@ public class ExercisesController(IExerciseService exerciseService) : ControllerB
         return Ok(await exerciseService.GetByIdAsync(id));
     }
 
+    [HttpGet("{id:int}/progress")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ExerciseProgressDto>> GetProgress(
+        int id, [FromQuery] ExerciseProgressQueryParameters parameters)
+    {
+        return Ok(await exerciseService.GetProgressAsync(id, parameters));
+    }
+
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

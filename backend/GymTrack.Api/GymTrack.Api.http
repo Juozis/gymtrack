@@ -1,6 +1,0 @@
-@GymTrack.Api_HostAddress = http://localhost:5244
-
-GET {{GymTrack.Api_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###

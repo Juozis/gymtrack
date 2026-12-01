@@ -10,4 +10,5 @@ public interface IExerciseService
     Task<ExerciseDto> CreateAsync(CreateExerciseDto dto);
     Task<ExerciseDto> UpdateAsync(int id, UpdateExerciseDto dto);
     Task DeleteAsync(int id);
+    Task<ExerciseProgressDto> GetProgressAsync(int id, ExerciseProgressQueryParameters parameters);
 }
