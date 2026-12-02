@@ -1,0 +1,1287 @@
+{
+  "info": {
+    "name": "GymTrack API",
+    "description": "Tests for all GymTrack API endpoints. Run the whole collection with the Collection Runner: it creates its own data, checks success and error responses, and deletes the data at the end.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (pm.response.code !== 204) {",
+          "    pm.test(\"Response is JSON\", () => {",
+          "        pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\");",
+          "    });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5244"
+    },
+    {
+      "key": "exerciseName",
+      "value": ""
+    },
+    {
+      "key": "exerciseId",
+      "value": ""
+    },
+    {
+      "key": "workoutId",
+      "value": ""
+    },
+    {
+      "key": "otherWorkoutId",
+      "value": ""
+    },
+    {
+      "key": "workoutExerciseId",
+      "value": ""
+    },
+    {
+      "key": "setId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Exercises",
+      "item": [
+        {
+          "name": "List exercises",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Returns a non-empty array\", () => pm.expect(body).to.be.an(\"array\").that.is.not.empty);",
+                  "pm.test(\"Items have self and progress links\", () => {",
+                  "    pm.expect(body[0]._links.self.href).to.eql(`/api/exercises/${body[0].id}`);",
+                  "    pm.expect(body[0]._links.progress.href).to.eql(`/api/exercises/${body[0].id}/progress`);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/exercises"
+          }
+        },
+        {
+          "name": "List exercises filtered by muscle group",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "",
+                  "pm.test(\"All exercises are Chest\", () => {",
+                  "    pm.response.json().forEach(e => pm.expect(e.muscleGroup).to.eql(\"Chest\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/exercises?muscleGroup=Chest"
+          }
+        },
+        {
+          "name": "Create exercise",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"exerciseName\", `Postman Press ${Date.now()}`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set(\"exerciseId\", body.id);",
+                  "pm.test(\"Location header points to the new resource\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.include(`/api/exercises/${body.id}`);",
+                  "});",
+                  "pm.test(\"Has self link\", () => {",
+                  "    pm.expect(body._links.self.href).to.eql(`/api/exercises/${body.id}`);",
+                  "});",
+                  "",
+                  "pm.test(\"Name matches\", () => pm.expect(body.name).to.eql(pm.collectionVariables.get(\"exerciseName\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/exercises",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{exerciseName}}\",\n  \"description\": \"Created by Postman tests.\",\n  \"muscleGroup\": \"Chest\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get exercise",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Returns the created exercise\", () => {",
+                  "    pm.expect(body.id).to.eql(Number(pm.collectionVariables.get(\"exerciseId\")));",
+                  "    pm.expect(body.muscleGroup).to.eql(\"Chest\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/exercises/{{exerciseId}}"
+          }
+        },
+        {
+          "name": "Update exercise",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "",
+                  "pm.test(\"Description updated\", () => pm.expect(pm.response.json().description).to.eql(\"Updated by Postman tests.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/exercises/{{exerciseId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{exerciseName}}\",\n  \"description\": \"Updated by Postman tests.\",\n  \"muscleGroup\": \"Chest\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Workouts",
+      "item": [
+        {
+          "name": "List workouts (page 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set(\"otherWorkoutId\", body.items[0].id);",
+                  "pm.test(\"Returns at most pageSize items\", () => pm.expect(body.items.length).to.be.at.most(2));",
+                  "pm.test(\"Has pagination metadata\", () => {",
+                  "    pm.expect(body.page).to.eql(1);",
+                  "    pm.expect(body.pageSize).to.eql(2);",
+                  "    pm.expect(body.totalCount).to.be.a(\"number\");",
+                  "});",
+                  "pm.test(\"Has self and next links, no prev on first page\", () => {",
+                  "    pm.expect(body._links.self.href).to.eql(\"/api/workouts?page=1&pageSize=2\");",
+                  "    pm.expect(body._links).to.not.have.property(\"prev\");",
+                  "    if (body.totalPages > 1) pm.expect(body._links.next.href).to.eql(\"/api/workouts?page=2&pageSize=2\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/workouts?page=1&pageSize=2"
+          }
+        },
+        {
+          "name": "List workouts filtered by date",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "",
+                  "pm.test(\"All workouts are within the date range\", () => {",
+                  "    pm.response.json().items.forEach(w => {",
+                  "        pm.expect(w.date >= \"2026-11-05\" && w.date <= \"2026-11-10\").to.be.true;",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/workouts?from=2026-11-05&to=2026-11-10"
+          }
+        },
+        {
+          "name": "Create workout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set(\"workoutId\", body.id);",
+                  "pm.test(\"Location header points to the new resource\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.include(`/api/workouts/${body.id}`);",
+                  "});",
+                  "pm.test(\"Has self link\", () => {",
+                  "    pm.expect(body._links.self.href).to.eql(`/api/workouts/${body.id}`);",
+                  "});",
+                  "",
+                  "pm.test(\"Title matches\", () => pm.expect(body.title).to.eql(\"Postman Push Day\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/workouts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-12-01\",\n  \"durationMinutes\": 50,\n  \"title\": \"Postman Push Day\",\n  \"description\": \"Created by Postman tests.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get workout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Has link to its exercises\", () => {",
+                  "    pm.expect(body._links.exercises.href).to.eql(`/api/workouts/${body.id}/exercises`);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/workouts/{{workoutId}}"
+          }
+        },
+        {
+          "name": "Update workout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Fields updated\", () => {",
+                  "    pm.expect(body.title).to.eql(\"Postman Chest Day\");",
+                  "    pm.expect(body.durationMinutes).to.eql(65);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/workouts/{{workoutId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-12-01\",\n  \"durationMinutes\": 65,\n  \"title\": \"Postman Chest Day\",\n  \"description\": \"Updated by Postman tests.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Workout exercises",
+      "item": [
+        {
+          "name": "Add exercise to workout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set(\"workoutExerciseId\", body.id);",
+                  "pm.test(\"Location header points to the new resource\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.include(`/api/workouts/${pm.collectionVariables.get(\"workoutId\")}/exercises/${body.id}`);",
+                  "});",
+                  "pm.test(\"Has self link\", () => {",
+                  "    pm.expect(body._links.self.href).to.eql(`/api/workouts/${pm.collectionVariables.get(\"workoutId\")}/exercises/${body.id}`);",
+                  "});",
+                  "",
+                  "pm.test(\"Exercise name is included\", () => {",
+                  "    pm.expect(body.exerciseName).to.eql(pm.collectionVariables.get(\"exerciseName\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/workouts/{{workoutId}}/exercises",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"exerciseId\": {{exerciseId}},\n  \"exerciseNumber\": 1,\n  \"notes\": \"Warm up first.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List workout exercises",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "",
+                  "pm.test(\"Contains the added exercise\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.have.lengthOf(1);",
+                  "    pm.expect(body[0].id).to.eql(Number(pm.collectionVariables.get(\"workoutExerciseId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/workouts/{{workoutId}}/exercises"
+          }
+        },
+        {
+          "name": "Get workout exercise",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Has links to sets and exercise\", () => {",
+                  "    pm.expect(body._links.sets.href).to.eql(`${body._links.self.href}/sets`);",
+                  "    pm.expect(body._links.exercise.href).to.eql(`/api/exercises/${body.exerciseId}`);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/workouts/{{workoutId}}/exercises/{{workoutExerciseId}}"
+          }
+        },
+        {
+          "name": "Update workout exercise",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "",
+                  "pm.test(\"Notes updated\", () => pm.expect(pm.response.json().notes).to.eql(\"Felt strong.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/workouts/{{workoutId}}/exercises/{{workoutExerciseId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"exerciseNumber\": 1,\n  \"notes\": \"Felt strong.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sets",
+      "item": [
+        {
+          "name": "Add set",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set(\"setId\", body.id);",
+                  "pm.test(\"Location header points to the new resource\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.include(`/api/workouts/${pm.collectionVariables.get(\"workoutId\")}/exercises/${pm.collectionVariables.get(\"workoutExerciseId\")}/sets/${body.id}`);",
+                  "});",
+                  "pm.test(\"Has self link\", () => {",
+                  "    pm.expect(body._links.self.href).to.eql(`/api/workouts/${pm.collectionVariables.get(\"workoutId\")}/exercises/${pm.collectionVariables.get(\"workoutExerciseId\")}/sets/${body.id}`);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/workouts/{{workoutId}}/exercises/{{workoutExerciseId}}/sets",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"setNumber\": 1,\n  \"weightKg\": 60,\n  \"reps\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List sets",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "",
+                  "pm.test(\"Contains the added set\", () => pm.expect(pm.response.json()).to.have.lengthOf(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/workouts/{{workoutId}}/exercises/{{workoutExerciseId}}/sets"
+          }
+        },
+        {
+          "name": "Get set",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Returns the set\", () => {",
+                  "    pm.expect(body.weightKg).to.eql(60);",
+                  "    pm.expect(body.reps).to.eql(10);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/workouts/{{workoutId}}/exercises/{{workoutExerciseId}}/sets/{{setId}}"
+          }
+        },
+        {
+          "name": "Update set",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "",
+                  "pm.test(\"Weight updated\", () => pm.expect(pm.response.json().weightKg).to.eql(62.5));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/workouts/{{workoutId}}/exercises/{{workoutExerciseId}}/sets/{{setId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"setNumber\": 1,\n  \"weightKg\": 62.5,\n  \"reps\": 8\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Progress report",
+      "item": [
+        {
+          "name": "Get exercise progress",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Combines exercise, workout and set data\", () => {",
+                  "    pm.expect(body.exerciseName).to.eql(pm.collectionVariables.get(\"exerciseName\"));",
+                  "    pm.expect(body.totalWorkouts).to.eql(1);",
+                  "    pm.expect(body.personalBestKg).to.eql(62.5);",
+                  "    pm.expect(body.entries[0].workoutId).to.eql(Number(pm.collectionVariables.get(\"workoutId\")));",
+                  "    pm.expect(body.entries[0].date).to.eql(\"2026-12-01\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/exercises/{{exerciseId}}/progress"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error cases",
+      "item": [
+        {
+          "name": "404 - Workout not found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
+                  "",
+                  "pm.test(\"Problem details with status 404\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(404);",
+                  "    pm.expect(body.title).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/workouts/999999"
+          }
+        },
+        {
+          "name": "404 - Workout exercise from another workout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
+                  "",
+                  "pm.test(\"Problem details with status 404\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(404);",
+                  "    pm.expect(body.title).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/workouts/{{otherWorkoutId}}/exercises/{{workoutExerciseId}}"
+          }
+        },
+        {
+          "name": "404 - Sets through wrong workout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
+                  "",
+                  "pm.test(\"Problem details with status 404\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(404);",
+                  "    pm.expect(body.title).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/workouts/{{otherWorkoutId}}/exercises/{{workoutExerciseId}}/sets"
+          }
+        },
+        {
+          "name": "400 - Malformed JSON",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "",
+                  "pm.test(\"Problem details with status 400\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(400);",
+                  "    pm.expect(body.title).to.be.a(\"string\");",
+                  "});",
+                  "",
+                  "pm.test(\"Contains validation errors\", () => {",
+                  "    pm.expect(pm.response.json().errors).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"Error points to 'body'\", () => {",
+                  "    pm.expect(pm.response.json().errors).to.have.property(\"body\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/workouts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-12-01\",\n  \"title\": \"Broken\"",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "400 - Wrong value type",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "",
+                  "pm.test(\"Problem details with status 400\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(400);",
+                  "    pm.expect(body.title).to.be.a(\"string\");",
+                  "});",
+                  "",
+                  "pm.test(\"Contains validation errors\", () => {",
+                  "    pm.expect(pm.response.json().errors).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"Error points to 'durationMinutes'\", () => {",
+                  "    pm.expect(pm.response.json().errors).to.have.property(\"durationMinutes\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/workouts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-12-01\",\n  \"durationMinutes\": \"sixty\",\n  \"title\": \"Wrong type\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "400 - Invalid page parameter",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "",
+                  "pm.test(\"Problem details with status 400\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(400);",
+                  "    pm.expect(body.title).to.be.a(\"string\");",
+                  "});",
+                  "",
+                  "pm.test(\"Contains validation errors\", () => {",
+                  "    pm.expect(pm.response.json().errors).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"Error points to 'page'\", () => {",
+                  "    pm.expect(pm.response.json().errors).to.have.property(\"page\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/workouts?page=0"
+          }
+        },
+        {
+          "name": "400 - Invalid date range",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "",
+                  "pm.test(\"Problem details with status 400\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(400);",
+                  "    pm.expect(body.title).to.be.a(\"string\");",
+                  "});",
+                  "",
+                  "pm.test(\"Contains validation errors\", () => {",
+                  "    pm.expect(pm.response.json().errors).to.be.an(\"object\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"Error points to 'from'\", () => {",
+                  "    pm.expect(pm.response.json().errors).to.have.property(\"from\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/workouts?from=2026-12-01&to=2026-11-01"
+          }
+        },
+        {
+          "name": "422 - Empty workout body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 422\", () => pm.response.to.have.status(422));",
+                  "",
+                  "pm.test(\"Problem details with status 422\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(422);",
+                  "    pm.expect(body.title).to.be.a(\"string\");",
+                  "});",
+                  "",
+                  "pm.test(\"Contains validation errors\", () => {",
+                  "    pm.expect(pm.response.json().errors).to.be.an(\"object\").that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/workouts",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "422 - Set values out of range",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 422\", () => pm.response.to.have.status(422));",
+                  "",
+                  "pm.test(\"Problem details with status 422\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(422);",
+                  "    pm.expect(body.title).to.be.a(\"string\");",
+                  "});",
+                  "",
+                  "pm.test(\"Contains validation errors\", () => {",
+                  "    pm.expect(pm.response.json().errors).to.be.an(\"object\").that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/workouts/{{workoutId}}/exercises/{{workoutExerciseId}}/sets",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"setNumber\": 2,\n  \"weightKg\": -5,\n  \"reps\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "422 - Add nonexistent exercise to workout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 422\", () => pm.response.to.have.status(422));",
+                  "",
+                  "pm.test(\"Problem details with status 422\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(422);",
+                  "    pm.expect(body.title).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/workouts/{{workoutId}}/exercises",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"exerciseId\": 999999,\n  \"exerciseNumber\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "409 - Duplicate exercise name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "",
+                  "pm.test(\"Problem details with status 409\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(409);",
+                  "    pm.expect(body.title).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/exercises",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{exerciseName}}\",\n  \"muscleGroup\": \"Chest\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "409 - Duplicate set number",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "",
+                  "pm.test(\"Problem details with status 409\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(409);",
+                  "    pm.expect(body.title).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/workouts/{{workoutId}}/exercises/{{workoutExerciseId}}/sets",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"setNumber\": 1,\n  \"weightKg\": 70,\n  \"reps\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "409 - Delete exercise used in a workout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "",
+                  "pm.test(\"Problem details with status 409\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(409);",
+                  "    pm.expect(body.title).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/exercises/{{exerciseId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cleanup",
+      "item": [
+        {
+          "name": "Delete set",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/workouts/{{workoutId}}/exercises/{{workoutExerciseId}}/sets/{{setId}}"
+          }
+        },
+        {
+          "name": "Get deleted set",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
+                  "",
+                  "pm.test(\"Problem details with status 404\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(404);",
+                  "    pm.expect(body.title).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/workouts/{{workoutId}}/exercises/{{workoutExerciseId}}/sets/{{setId}}"
+          }
+        },
+        {
+          "name": "Delete workout exercise",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/workouts/{{workoutId}}/exercises/{{workoutExerciseId}}"
+          }
+        },
+        {
+          "name": "Delete workout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/workouts/{{workoutId}}"
+          }
+        },
+        {
+          "name": "Get deleted workout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
+                  "",
+                  "pm.test(\"Problem details with status 404\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(404);",
+                  "    pm.expect(body.title).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/workouts/{{workoutId}}"
+          }
+        },
+        {
+          "name": "Delete exercise",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/exercises/{{exerciseId}}"
+          }
+        }
+      ]
+    }
+  ]
+}

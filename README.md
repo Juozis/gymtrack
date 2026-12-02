@@ -76,3 +76,9 @@ OpenAPI specifikacija: [docs/openapi.json](docs/openapi.json).
 |                      | `/api/workouts/{workoutId}/exercises/{id}`                          | GET, PUT, DELETE                         |
 | Setai                | `/api/workouts/{workoutId}/exercises/{workoutExerciseId}/sets`      | GET, POST                                |
 |                      | `/api/workouts/{workoutId}/exercises/{workoutExerciseId}/sets/{id}` | GET, PUT, DELETE                         |
+
+## Testavimas
+
+Postman kolekcija su testais visiems prieigos taškams: [postman/GymTrack.postman_collection.json](postman/GymTrack.postman_collection.json).
+
+Kolekciją reikia importuoti į Postman ir paleisti per **Run collection**. Ji pati susikuria testinius duomenis, patikrina atsakymus ir pabaigoje duomenis ištrina.
