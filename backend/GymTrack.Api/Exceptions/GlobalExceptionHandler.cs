@@ -1,38 +1,48 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace GymTrack.Api.Exceptions;
 
 public class GlobalExceptionHandler(
     IProblemDetailsService problemDetailsService,
+    ProblemDetailsFactory problemDetailsFactory,
     ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(
         HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
-        var (status, title) = exception switch
+        var problem = exception switch
         {
-            NotFoundException => (StatusCodes.Status404NotFound, "Resource not found"),
-            ConflictException => (StatusCodes.Status409Conflict, "Conflict"),
-            UnprocessableException => (StatusCodes.Status422UnprocessableEntity, "Unprocessable request"),
-            _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred")
+            NotFoundException => Problem(StatusCodes.Status404NotFound, "Resource not found", exception.Message),
+            ConflictException => Problem(StatusCodes.Status409Conflict, "Conflict", exception.Message),
+            UnprocessableException e => ValidationProblem(httpContext, e),
+            _ => Problem(StatusCodes.Status500InternalServerError, "An unexpected error occurred", null)
         };
 
-        if (status == StatusCodes.Status500InternalServerError)
+        if (problem.Status == StatusCodes.Status500InternalServerError)
             logger.LogError(exception, "Unhandled exception");
 
-        httpContext.Response.StatusCode = status;
+        httpContext.Response.StatusCode = problem.Status!.Value;
 
         return await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
         {
             HttpContext = httpContext,
             Exception = exception,
-            ProblemDetails = new ProblemDetails
-            {
-                Status = status,
-                Title = title,
-                Detail = status == StatusCodes.Status500InternalServerError ? null : exception.Message
-            }
+            ProblemDetails = problem
         });
+    }
+
+    private static ProblemDetails Problem(int status, string title, string? detail) =>
+        new() { Status = status, Title = title, Detail = detail };
+
+    private ValidationProblemDetails ValidationProblem(HttpContext httpContext, UnprocessableException exception)
+    {
+        var errors = new ModelStateDictionary();
+        errors.AddModelError(exception.Field, exception.Message);
+
+        return problemDetailsFactory.CreateValidationProblemDetails(
+            httpContext, errors, statusCode: StatusCodes.Status422UnprocessableEntity);
     }
 }

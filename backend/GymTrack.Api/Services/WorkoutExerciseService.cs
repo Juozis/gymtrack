@@ -38,7 +38,7 @@ public class WorkoutExerciseService(GymTrackDbContext db) : IWorkoutExerciseServ
         await EnsureWorkoutExistsAsync(workoutId);
 
         if (!await db.Exercises.AnyAsync(e => e.Id == dto.ExerciseId))
-            throw new UnprocessableException($"Exercise with id {dto.ExerciseId} does not exist.");
+            throw new UnprocessableException("exerciseId", $"Exercise with id {dto.ExerciseId} does not exist.");
 
         if (await db.WorkoutExercises.AnyAsync(we => we.WorkoutId == workoutId && we.ExerciseNumber == dto.ExerciseNumber))
             throw new ConflictException($"Workout {workoutId} already has an exercise with number {dto.ExerciseNumber}.");

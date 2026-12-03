@@ -1022,6 +1022,12 @@
                   "    const body = pm.response.json();",
                   "    pm.expect(body.status).to.eql(422);",
                   "    pm.expect(body.title).to.be.a(\"string\");",
+                  "});",
+                  "",
+                  "pm.test(\"Validation error points to exerciseId\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.errors).to.have.property(\"exerciseId\");",
+                  "    pm.expect(body.errors.exerciseId[0]).to.include(\"999999\");",
                   "});"
                 ]
               }
