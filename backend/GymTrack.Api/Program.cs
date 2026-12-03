@@ -15,10 +15,16 @@ builder.Services.AddControllers(options =>
     .ConfigureApiBehaviorOptions(options =>
         options.InvalidModelStateResponseFactory = ValidationResponseFactory.Create)
     .AddJsonOptions(options =>
-        options.JsonSerializerOptions.NumberHandling = JsonNumberHandling.Strict);
+    {
+        options.JsonSerializerOptions.NumberHandling = JsonNumberHandling.Strict;
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));
+    });
 
 builder.Services.ConfigureHttpJsonOptions(options =>
-    options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict);
+{
+    options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));
+});
 
 builder.Services.AddDbContext<GymTrackDbContext>(options => 
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default"))
