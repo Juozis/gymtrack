@@ -34,6 +34,7 @@ public class ExerciseSetsController(IExerciseSetService exerciseSetService) : Co
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status415UnsupportedMediaType)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
     [EndpointSummary("Add a set to a workout exercise")]
     public async Task<ActionResult<ExerciseSetDto>> Create(
@@ -49,6 +50,7 @@ public class ExerciseSetsController(IExerciseSetService exerciseSetService) : Co
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status415UnsupportedMediaType)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
     [EndpointSummary("Update a set")]
     public async Task<ActionResult<ExerciseSetDto>> Update(

@@ -34,6 +34,7 @@ public class WorkoutExercisesController(IWorkoutExerciseService workoutExerciseS
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status415UnsupportedMediaType)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
     [EndpointSummary("Add an exercise to a workout")]
     public async Task<ActionResult<WorkoutExerciseDto>> Create(int workoutId, [FromBody] CreateWorkoutExerciseDto dto)
@@ -47,6 +48,7 @@ public class WorkoutExercisesController(IWorkoutExerciseService workoutExerciseS
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status415UnsupportedMediaType)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
     [EndpointSummary("Update an exercise in a workout")]
     public async Task<ActionResult<WorkoutExerciseDto>> Update(int workoutId, int id, [FromBody] UpdateWorkoutExerciseDto dto)
