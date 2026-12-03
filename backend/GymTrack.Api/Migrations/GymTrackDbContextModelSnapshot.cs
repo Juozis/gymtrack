@@ -17,7 +17,7 @@ namespace GymTrack.Api.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.0")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -75,7 +75,8 @@ namespace GymTrack.Api.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("WorkoutExerciseId");
+                    b.HasIndex("WorkoutExerciseId", "SetNumber")
+                        .IsUnique();
 
                     b.ToTable("ExerciseSets");
                 });
@@ -133,7 +134,8 @@ namespace GymTrack.Api.Migrations
 
                     b.HasIndex("ExerciseId");
 
-                    b.HasIndex("WorkoutId");
+                    b.HasIndex("WorkoutId", "ExerciseNumber")
+                        .IsUnique();
 
                     b.ToTable("WorkoutExercises");
                 });

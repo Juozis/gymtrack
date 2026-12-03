@@ -29,6 +29,7 @@ public class GymTrackDbContext(DbContextOptions<GymTrackDbContext> options) : Db
         modelBuilder.Entity<WorkoutExercise>(entity =>
         {
             entity.Property(we => we.Notes).HasMaxLength(500);
+            entity.HasIndex(we => new { we.WorkoutId, we.ExerciseNumber }).IsUnique();
 
             entity.HasOne(we => we.Workout)
                 .WithMany(w => w.WorkoutExercises)
@@ -44,6 +45,7 @@ public class GymTrackDbContext(DbContextOptions<GymTrackDbContext> options) : Db
         modelBuilder.Entity<ExerciseSet>(entity =>
         {
             entity.Property(es => es.WeightKg).HasPrecision(6, 2);
+            entity.HasIndex(es => new { es.WorkoutExerciseId, es.SetNumber }).IsUnique();
 
             entity.HasOne(es => es.WorkoutExercise)
                 .WithMany(we => we.Sets)

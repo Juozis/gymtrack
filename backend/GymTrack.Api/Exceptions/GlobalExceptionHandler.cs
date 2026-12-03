@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace GymTrack.Api.Exceptions;
 
@@ -18,6 +20,10 @@ public class GlobalExceptionHandler(
             NotFoundException => Problem(StatusCodes.Status404NotFound, "Resource not found", exception.Message),
             ConflictException => Problem(StatusCodes.Status409Conflict, "Conflict", exception.Message),
             UnprocessableException e => ValidationProblem(httpContext, e),
+            DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } }
+                => Problem(StatusCodes.Status409Conflict, "Conflict", "A resource with the same unique value already exists."),
+            DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation } }
+                => Problem(StatusCodes.Status409Conflict, "Conflict", "The request conflicts with related resources that were changed at the same time."),
             _ => Problem(StatusCodes.Status500InternalServerError, "An unexpected error occurred", null)
         };
 
