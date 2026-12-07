@@ -72,7 +72,7 @@ public class ExerciseService(GymTrackDbContext db) : IExerciseService
         await db.SaveChangesAsync();
     }
 
-    public async Task<ExerciseProgressDto> GetProgressAsync(int id, ExerciseProgressQueryParameters parameters)
+    public async Task<ExerciseProgressDto> GetProgressAsync(int userId, int id, ExerciseProgressQueryParameters parameters)
     {
         var exercise = await db.Exercises
             .AsNoTracking()
@@ -81,7 +81,7 @@ public class ExerciseService(GymTrackDbContext db) : IExerciseService
 
         var query = db.WorkoutExercises
             .AsNoTracking()
-            .Where(we => we.ExerciseId == id && we.Sets.Any());
+            .Where(we => we.ExerciseId == id && we.Workout.UserId == userId && we.Sets.Any());
 
         if (parameters.From is not null)
             query = query.Where(we => we.Workout.Date >= parameters.From);

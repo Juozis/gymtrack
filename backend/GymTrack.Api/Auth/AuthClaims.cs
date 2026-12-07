@@ -1,5 +1,4 @@
 using System.Security.Claims;
-using GymTrack.Api.Entities;
 
 namespace GymTrack.Api.Auth;
 
@@ -16,7 +15,4 @@ public static class AuthClaims
 
         return int.Parse(value);
     }
-
-    public static bool IsAdmin(this ClaimsPrincipal principal) =>
-        principal.IsInRole(nameof(UserRole.Admin));
 }

@@ -9,9 +9,9 @@ namespace GymTrack.Api.Services;
 
 public class WorkoutService(GymTrackDbContext db) : IWorkoutService
 {
-    public async Task<PagedResponse<WorkoutDto>> GetAllAsync(WorkoutQueryParameters parameters)
+    public async Task<PagedResponse<WorkoutDto>> GetAllAsync(int userId, WorkoutQueryParameters parameters)
     {
-        var query = db.Workouts.AsNoTracking();
+        var query = db.Workouts.AsNoTracking().Where(w => w.UserId == userId);
 
         if (parameters.From is not null)
             query = query.Where(w => w.Date >= parameters.From);
@@ -38,30 +38,32 @@ public class WorkoutService(GymTrackDbContext db) : IWorkoutService
         };
     }
 
-    public async Task<WorkoutDto> GetByIdAsync(int id)
+    public async Task<WorkoutDto> GetByIdAsync(int userId, int id)
     {
         var workout = await db.Workouts
             .AsNoTracking()
-            .FirstOrDefaultAsync(w => w.Id == id)
-            ?? throw new NotFoundException($"Workout with id {id} was not found.");
+            .FirstOrDefaultAsync(w => w.Id == id && w.UserId == userId)
+            ?? throw WorkoutNotFound(id);
 
         return workout.Adapt<WorkoutDto>();
     }
 
-    public async Task<WorkoutDto> CreateAsync(CreateWorkoutDto dto)
-    {        
+    public async Task<WorkoutDto> CreateAsync(int userId, CreateWorkoutDto dto)
+    {
         var workout = dto.Adapt<Workout>();
+        workout.UserId = userId;
+
         db.Workouts.Add(workout);
         await db.SaveChangesAsync();
 
         return workout.Adapt<WorkoutDto>();
     }
 
-    public async Task<WorkoutDto> UpdateAsync(int id, UpdateWorkoutDto dto)
+    public async Task<WorkoutDto> UpdateAsync(int userId, int id, UpdateWorkoutDto dto)
     {
         var workout = await db.Workouts
-            .FirstOrDefaultAsync(w => w.Id == id)
-            ?? throw new NotFoundException($"Workout with id {id} was not found.");
+            .FirstOrDefaultAsync(w => w.Id == id && w.UserId == userId)
+            ?? throw WorkoutNotFound(id);
 
         dto.Adapt(workout);
         await db.SaveChangesAsync();
@@ -69,13 +71,15 @@ public class WorkoutService(GymTrackDbContext db) : IWorkoutService
         return workout.Adapt<WorkoutDto>();
     }
 
-    public async Task DeleteAsync(int id)
+    public async Task DeleteAsync(int userId, int id)
     {
         var workout = await db.Workouts
-            .FirstOrDefaultAsync(w => w.Id == id)
-            ?? throw new NotFoundException($"Workout with id {id} was not found.");
+            .FirstOrDefaultAsync(w => w.Id == id && w.UserId == userId)
+            ?? throw WorkoutNotFound(id);
 
         db.Workouts.Remove(workout);
         await db.SaveChangesAsync();
     }
+
+    private static NotFoundException WorkoutNotFound(int id) => new($"Workout with id {id} was not found.");
 }

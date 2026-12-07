@@ -1,6 +1,8 @@
+using GymTrack.Api.Auth;
 using GymTrack.Api.Dtos;
 using GymTrack.Api.Entities;
 using GymTrack.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GymTrack.Api.Controllers;
@@ -11,6 +13,7 @@ namespace GymTrack.Api.Controllers;
 [Consumes("application/json")]
 public class ExercisesController(IExerciseService exerciseService) : ControllerBase
 {
+    [AllowAnonymous]
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -21,6 +24,7 @@ public class ExercisesController(IExerciseService exerciseService) : ControllerB
         return Ok(exercises.Select(WithLinks).ToList());
     }
 
+    [AllowAnonymous]
     [HttpGet("{id:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -30,20 +34,25 @@ public class ExercisesController(IExerciseService exerciseService) : ControllerB
         return Ok(WithLinks(await exerciseService.GetByIdAsync(id)));
     }
 
+    [Authorize]
     [HttpGet("{id:int}/progress")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [EndpointSummary("Get progress report for an exercise")]
     public async Task<ActionResult<ExerciseProgressDto>> GetProgress(
         int id, [FromQuery] ExerciseProgressQueryParameters parameters)
     {
-        return Ok(await exerciseService.GetProgressAsync(id, parameters));
+        return Ok(await exerciseService.GetProgressAsync(User.GetUserId(), id, parameters));
     }
 
+    [Authorize(Roles = nameof(UserRole.Admin))]
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status415UnsupportedMediaType)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
@@ -54,9 +63,12 @@ public class ExercisesController(IExerciseService exerciseService) : ControllerB
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, WithLinks(created));
     }
 
+    [Authorize(Roles = nameof(UserRole.Admin))]
     [HttpPut("{id:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status415UnsupportedMediaType)]
@@ -67,8 +79,11 @@ public class ExercisesController(IExerciseService exerciseService) : ControllerB
         return Ok(WithLinks(await exerciseService.UpdateAsync(id, dto)));
     }
 
+    [Authorize(Roles = nameof(UserRole.Admin))]
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [EndpointSummary("Delete an exercise")]

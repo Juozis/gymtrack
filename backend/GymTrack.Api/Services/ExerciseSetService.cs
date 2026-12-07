@@ -9,9 +9,9 @@ namespace GymTrack.Api.Services;
 
 public class ExerciseSetService(GymTrackDbContext db) : IExerciseSetService
 {
-    public async Task<List<ExerciseSetDto>> GetAllAsync(int workoutId, int workoutExerciseId)
+    public async Task<List<ExerciseSetDto>> GetAllAsync(int userId, int workoutId, int workoutExerciseId)
     {
-        await EnsureWorkoutExerciseExistsAsync(workoutId, workoutExerciseId);
+        await EnsureOwnWorkoutExerciseAsync(userId, workoutId, workoutExerciseId);
 
         return await db.ExerciseSets
             .AsNoTracking()
@@ -21,9 +21,9 @@ public class ExerciseSetService(GymTrackDbContext db) : IExerciseSetService
             .ToListAsync();
     }
 
-    public async Task<ExerciseSetDto> GetByIdAsync(int workoutId, int workoutExerciseId, int id)
+    public async Task<ExerciseSetDto> GetByIdAsync(int userId, int workoutId, int workoutExerciseId, int id)
     {
-        await EnsureWorkoutExerciseExistsAsync(workoutId, workoutExerciseId);
+        await EnsureOwnWorkoutExerciseAsync(userId, workoutId, workoutExerciseId);
 
         var set = await db.ExerciseSets
             .AsNoTracking()
@@ -33,9 +33,9 @@ public class ExerciseSetService(GymTrackDbContext db) : IExerciseSetService
         return set.Adapt<ExerciseSetDto>();
     }
 
-    public async Task<ExerciseSetDto> CreateAsync(int workoutId, int workoutExerciseId, CreateExerciseSetDto dto)
+    public async Task<ExerciseSetDto> CreateAsync(int userId, int workoutId, int workoutExerciseId, CreateExerciseSetDto dto)
     {
-        await EnsureWorkoutExerciseExistsAsync(workoutId, workoutExerciseId);
+        await EnsureOwnWorkoutExerciseAsync(userId, workoutId, workoutExerciseId);
 
         if (await db.ExerciseSets.AnyAsync(s =>
                 s.WorkoutExerciseId == workoutExerciseId && s.SetNumber == dto.SetNumber))
@@ -50,9 +50,9 @@ public class ExerciseSetService(GymTrackDbContext db) : IExerciseSetService
         return set.Adapt<ExerciseSetDto>();
     }
 
-    public async Task<ExerciseSetDto> UpdateAsync(int workoutId, int workoutExerciseId, int id, UpdateExerciseSetDto dto)
+    public async Task<ExerciseSetDto> UpdateAsync(int userId, int workoutId, int workoutExerciseId, int id, UpdateExerciseSetDto dto)
     {
-        await EnsureWorkoutExerciseExistsAsync(workoutId, workoutExerciseId);
+        await EnsureOwnWorkoutExerciseAsync(userId, workoutId, workoutExerciseId);
 
         var set = await db.ExerciseSets
             .FirstOrDefaultAsync(s => s.Id == id && s.WorkoutExerciseId == workoutExerciseId)
@@ -68,9 +68,9 @@ public class ExerciseSetService(GymTrackDbContext db) : IExerciseSetService
         return set.Adapt<ExerciseSetDto>();
     }
 
-    public async Task DeleteAsync(int workoutId, int workoutExerciseId, int id)
+    public async Task DeleteAsync(int userId, int workoutId, int workoutExerciseId, int id)
     {
-        await EnsureWorkoutExerciseExistsAsync(workoutId, workoutExerciseId);
+        await EnsureOwnWorkoutExerciseAsync(userId, workoutId, workoutExerciseId);
 
         var set = await db.ExerciseSets
             .FirstOrDefaultAsync(s => s.Id == id && s.WorkoutExerciseId == workoutExerciseId)
@@ -80,9 +80,9 @@ public class ExerciseSetService(GymTrackDbContext db) : IExerciseSetService
         await db.SaveChangesAsync();
     }
 
-    private async Task EnsureWorkoutExerciseExistsAsync(int workoutId, int workoutExerciseId)
+    private async Task EnsureOwnWorkoutExerciseAsync(int userId, int workoutId, int workoutExerciseId)
     {
-        if (!await db.Workouts.AnyAsync(w => w.Id == workoutId))
+        if (!await db.Workouts.AnyAsync(w => w.Id == workoutId && w.UserId == userId))
             throw new NotFoundException($"Workout with id {workoutId} was not found.");
 
         if (!await db.WorkoutExercises.AnyAsync(we => we.Id == workoutExerciseId && we.WorkoutId == workoutId))

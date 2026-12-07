@@ -1,13 +1,17 @@
+using GymTrack.Api.Auth;
 using GymTrack.Api.Dtos;
 using GymTrack.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GymTrack.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/workouts/{workoutId:int}/exercises/{workoutExerciseId:int}/sets")]
 [Produces("application/json")]
 [Consumes("application/json")]
+[ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
 public class ExerciseSetsController(IExerciseSetService exerciseSetService) : ControllerBase
 {
     [HttpGet]
@@ -16,7 +20,7 @@ public class ExerciseSetsController(IExerciseSetService exerciseSetService) : Co
     [EndpointSummary("List sets of a workout exercise")]
     public async Task<ActionResult<List<ExerciseSetDto>>> GetAll(int workoutId, int workoutExerciseId)
     {
-        var sets = await exerciseSetService.GetAllAsync(workoutId, workoutExerciseId);
+        var sets = await exerciseSetService.GetAllAsync(User.GetUserId(), workoutId, workoutExerciseId);
         return Ok(sets.Select(s => WithLinks(s, workoutId)).ToList());
     }
 
@@ -26,7 +30,7 @@ public class ExerciseSetsController(IExerciseSetService exerciseSetService) : Co
     [EndpointSummary("Get a set")]
     public async Task<ActionResult<ExerciseSetDto>> GetById(int workoutId, int workoutExerciseId, int id)
     {
-        return Ok(WithLinks(await exerciseSetService.GetByIdAsync(workoutId, workoutExerciseId, id), workoutId));
+        return Ok(WithLinks(await exerciseSetService.GetByIdAsync(User.GetUserId(), workoutId, workoutExerciseId, id), workoutId));
     }
 
     [HttpPost]
@@ -40,7 +44,7 @@ public class ExerciseSetsController(IExerciseSetService exerciseSetService) : Co
     public async Task<ActionResult<ExerciseSetDto>> Create(
         int workoutId, int workoutExerciseId, [FromBody] CreateExerciseSetDto dto)
     {
-        var created = await exerciseSetService.CreateAsync(workoutId, workoutExerciseId, dto);
+        var created = await exerciseSetService.CreateAsync(User.GetUserId(), workoutId, workoutExerciseId, dto);
         return CreatedAtAction(nameof(GetById), new { workoutId, workoutExerciseId, id = created.Id },
             WithLinks(created, workoutId));
     }
@@ -56,7 +60,7 @@ public class ExerciseSetsController(IExerciseSetService exerciseSetService) : Co
     public async Task<ActionResult<ExerciseSetDto>> Update(
         int workoutId, int workoutExerciseId, int id, [FromBody] UpdateExerciseSetDto dto)
     {
-        return Ok(WithLinks(await exerciseSetService.UpdateAsync(workoutId, workoutExerciseId, id, dto), workoutId));
+        return Ok(WithLinks(await exerciseSetService.UpdateAsync(User.GetUserId(), workoutId, workoutExerciseId, id, dto), workoutId));
     }
 
     [HttpDelete("{id:int}")]
@@ -65,7 +69,7 @@ public class ExerciseSetsController(IExerciseSetService exerciseSetService) : Co
     [EndpointSummary("Delete a set")]
     public async Task<IActionResult> Delete(int workoutId, int workoutExerciseId, int id)
     {
-        await exerciseSetService.DeleteAsync(workoutId, workoutExerciseId, id);
+        await exerciseSetService.DeleteAsync(User.GetUserId(), workoutId, workoutExerciseId, id);
         return NoContent();
     }
 
