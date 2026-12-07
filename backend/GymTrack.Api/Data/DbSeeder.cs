@@ -1,4 +1,5 @@
 using GymTrack.Api.Entities;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace GymTrack.Api.Data;
@@ -25,9 +26,16 @@ public static class DbSeeder
         context.Set<Exercise>().AddRange(bench, inclineDumbbell, deadlift, pullUp, squat, legPress,
             overheadPress, lateralRaise, bicepsCurl, tricepsPushdown, legRaise);
 
+        var admin = CreateUser("admin@gymtrack.lt", "Admin123!", UserRole.Admin);
+        var jonas = CreateUser("jonas@gymtrack.lt", "User123!", UserRole.User);
+        var ieva = CreateUser("ieva@gymtrack.lt", "User123!", UserRole.User);
+
+        context.Set<User>().AddRange(admin, jonas, ieva);
+
         context.Set<Workout>().AddRange(
             new Workout
             {
+                User = jonas,
                 Date = new DateOnly(2026, 11, 2), DurationMinutes = 60, Title = "Chest & Triceps",
                 Description = "First week back after a break, lighter weights.",
                 WorkoutExercises =
@@ -39,6 +47,7 @@ public static class DbSeeder
             },
             new Workout
             {
+                User = ieva,
                 Date = new DateOnly(2026, 11, 4), DurationMinutes = 65, Title = "Back & Biceps",
                 WorkoutExercises =
                 [
@@ -49,6 +58,7 @@ public static class DbSeeder
             },
             new Workout
             {
+                User = jonas,
                 Date = new DateOnly(2026, 11, 6), DurationMinutes = 70, Title = "Legs",
                 Description = "Squats to parallel, good form.",
                 WorkoutExercises =
@@ -60,6 +70,7 @@ public static class DbSeeder
             },
             new Workout
             {
+                User = ieva,
                 Date = new DateOnly(2026, 11, 9), DurationMinutes = 60, Title = "Chest & Shoulders",
                 WorkoutExercises =
                 [
@@ -70,6 +81,7 @@ public static class DbSeeder
             },
             new Workout
             {
+                User = jonas,
                 Date = new DateOnly(2026, 11, 13), DurationMinutes = 75, Title = "Legs & Core",
                 Description = "New squat personal record.",
                 WorkoutExercises =
@@ -81,6 +93,7 @@ public static class DbSeeder
             },
             new Workout
             {
+                User = ieva,
                 Date = new DateOnly(2026, 11, 16), DurationMinutes = 55, Title = "Chest & Triceps",
                 Description = "Bench press up to 75 kg.",
                 WorkoutExercises =
@@ -91,6 +104,15 @@ public static class DbSeeder
             });
 
         context.SaveChanges();
+    }
+
+    private static readonly PasswordHasher<User> PasswordHasher = new();
+
+    private static User CreateUser(string email, string password, UserRole role)
+    {
+        var user = new User { Email = email, Role = role };
+        user.PasswordHash = PasswordHasher.HashPassword(user, password);
+        return user;
     }
 
     private static WorkoutExercise Entry(int exerciseNumber, Exercise exercise, string? notes,

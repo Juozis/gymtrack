@@ -9,9 +9,31 @@ public class GymTrackDbContext(DbContextOptions<GymTrackDbContext> options) : Db
     public DbSet<Workout> Workouts => Set<Workout>();
     public DbSet<WorkoutExercise> WorkoutExercises => Set<WorkoutExercise>();
     public DbSet<ExerciseSet> ExerciseSets => Set<ExerciseSet>();
+    public DbSet<User> Users => Set<User>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<User>(entity =>
+        {
+            entity.Property(u => u.Email).HasMaxLength(254);
+            entity.Property(u => u.PasswordHash).HasMaxLength(500);
+            entity.Property(u => u.Role).HasConversion<string>().HasMaxLength(20);
+            entity.HasIndex(u => u.Email).IsUnique();
+        });
+
+        modelBuilder.Entity<RefreshToken>(entity =>
+        {
+            entity.Property(rt => rt.TokenHash).HasMaxLength(64);
+            entity.HasIndex(rt => rt.TokenHash).IsUnique();
+            entity.HasIndex(rt => rt.FamilyId);
+
+            entity.HasOne(rt => rt.User)
+                .WithMany(u => u.RefreshTokens)
+                .HasForeignKey(rt => rt.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
         modelBuilder.Entity<Exercise>(entity =>
         {
             entity.Property(e => e.Name).HasMaxLength(100);
@@ -24,6 +46,11 @@ public class GymTrackDbContext(DbContextOptions<GymTrackDbContext> options) : Db
         {
             entity.Property(w => w.Title).HasMaxLength(100);
             entity.Property(w => w.Description).HasMaxLength(1000);
+
+            entity.HasOne(w => w.User)
+                .WithMany(u => u.Workouts)
+                .HasForeignKey(w => w.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<WorkoutExercise>(entity =>
