@@ -20,6 +20,7 @@ public class GlobalExceptionHandler(
         {
             NotFoundException => Problem(StatusCodes.Status404NotFound, "Resource not found", exception.Message),
             ConflictException => Problem(StatusCodes.Status409Conflict, "Conflict", exception.Message),
+            UnauthorizedException => Problem(StatusCodes.Status401Unauthorized, "Unauthorized", exception.Message),
             UnprocessableException e => ValidationProblem(httpContext, e),
             BadHttpRequestException e => Problem(e.StatusCode, ReasonPhrases.GetReasonPhrase(e.StatusCode), e.Message),
             DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } }
