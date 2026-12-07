@@ -4,6 +4,7 @@ using GymTrack.Api.Auth;
 using GymTrack.Api.Data;
 using GymTrack.Api.Entities;
 using GymTrack.Api.Exceptions;
+using GymTrack.Api.OpenApi;
 using GymTrack.Api.Services;
 using GymTrack.Api.Validation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -87,7 +88,11 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
+    options.AddOperationTransformer<BearerSecurityRequirementTransformer>();
+});
 
 var app = builder.Build();
 
