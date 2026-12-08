@@ -16,7 +16,7 @@ Taikomosios srities objektų hierarchija: Treniruotė → Treniruotės pratimas 
 
 1. Peržiūrėti platformos reprezentacinį puslapį;
 2. Peržiūrėti bendrą pratimų sąrašą su filtravimu pagal raumenų grupę;
-3. Prisiregistruoti ir prisijungti prie internetinės aplikacijos.
+3. Prisiregistruoti (vardas, el. paštas, slaptažodis) ir prisijungti prie internetinės aplikacijos.
 
 **Prisijungęs sistemos naudotojas galės:**
 
@@ -56,10 +56,18 @@ Reikia .NET 10 SDK ir Docker.
 ```bash
 docker compose up -d          # PostgreSQL
 cd backend/GymTrack.Api
-dotnet run                    # API: http://localhost:5244
+dotnet run                    # API: https://localhost:7160
 ```
 
-Migracijos ir pradiniai duomenys sukuriami automatiškai. API dokumentacija: `http://localhost:5244/scalar/v1`.
+Migracijos ir pradiniai duomenys sukuriami automatiškai. API dokumentacija: `https://localhost:7160/scalar/v1`.
+
+Testiniai naudotojai:
+
+| El. paštas          | Slaptažodis | Rolė  |
+| ------------------- | ----------- | ----- |
+| `admin@gymtrack.lt` | `Admin123!` | Admin |
+| `jonas@gymtrack.lt` | `User123!`  | User  |
+| `ieva@gymtrack.lt`  | `User123!`  | User  |
 
 ## API
 
@@ -67,6 +75,8 @@ OpenAPI specifikacija: [docs/openapi.json](docs/openapi.json).
 
 | Resursas             | Adresas                                                             | Metodai                                  |
 | -------------------- | ------------------------------------------------------------------- | ---------------------------------------- |
+| Autentifikacija      | `/api/auth/register`, `/login`, `/refresh`, `/logout`               | POST                                     |
+|                      | `/api/auth/me`                                                      | GET                                      |
 | Pratimai             | `/api/exercises`                                                    | GET (`?muscleGroup=`), POST              |
 |                      | `/api/exercises/{id}`                                               | GET, PUT, DELETE                         |
 |                      | `/api/exercises/{id}/progress`                                      | GET (`?from=&to=`)                       |
@@ -77,8 +87,20 @@ OpenAPI specifikacija: [docs/openapi.json](docs/openapi.json).
 | Setai                | `/api/workouts/{workoutId}/exercises/{workoutExerciseId}/sets`      | GET, POST                                |
 |                      | `/api/workouts/{workoutId}/exercises/{workoutExerciseId}/sets/{id}` | GET, PUT, DELETE                         |
 
+## Autorizacija
+
+Prisijungus grąžinamas JWT prieigos žetonas (galioja 10 min., siunčiamas `Authorization: Bearer` antraštėje) ir atnaujinimo žetonas (galioja 7 d., saugomas `HttpOnly`, `Secure` cookie). Kiekvieną kartą atnaujinant išduodamas naujas atnaujinimo žetonas, o pakartotinai panaudojus seną - atšaukiama visa sesija. Atsijungus atnaujinimo žetonas atšaukiamas.
+
+| Rolė    | Teisės                                                                                 |
+| ------- | -------------------------------------------------------------------------------------- |
+| Svečias | Peržiūrėti pratimus, registruotis, prisijungti                                         |
+| User    | Valdyti tik savo treniruotes, jų pratimus ir setus, peržiūrėti savo progreso ataskaitą |
+| Admin   | Papildomai kurti, redaguoti ir šalinti pratimus                                        |
+
 ## Testavimas
 
 Postman kolekcija su testais visiems prieigos taškams: [postman/GymTrack.postman_collection.json](postman/GymTrack.postman_collection.json).
 
 Kolekciją reikia importuoti į Postman ir paleisti per **Run collection**. Ji pati susikuria testinius duomenis, patikrina atsakymus ir pabaigoje duomenis ištrina.
+
+Postman nustatymuose reikia išjungti **SSL certificate verification** (dėl .NET kūrimo sertifikato).
