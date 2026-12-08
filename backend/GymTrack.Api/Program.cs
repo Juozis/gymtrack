@@ -56,8 +56,15 @@ var jwtOptionsBuilder = builder.Services.AddOptions<JwtOptions>()
     .Bind(builder.Configuration.GetSection(JwtOptions.SectionName))
     .ValidateDataAnnotations();
 
+var frontendOptionsBuilder = builder.Services.AddOptions<FrontendOptions>()
+    .Bind(builder.Configuration.GetSection(FrontendOptions.SectionName))
+    .ValidateDataAnnotations();
+
 if (!isOpenApiGeneration)
+{
     jwtOptionsBuilder.ValidateOnStart();
+    frontendOptionsBuilder.ValidateOnStart();
+}
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer();

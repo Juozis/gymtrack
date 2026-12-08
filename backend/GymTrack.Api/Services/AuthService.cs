@@ -50,7 +50,8 @@ public class AuthService(
         if (result == PasswordVerificationResult.SuccessRehashNeeded)
             user.PasswordHash = passwordHasher.HashPassword(user, dto.Password);
 
-        return await IssueTokensAsync(user, Guid.NewGuid());
+        var sessionExpiresAt = DateTime.UtcNow.AddDays(jwtOptions.Value.SessionLifetimeDays);
+        return await IssueTokensAsync(user, Guid.NewGuid(), sessionExpiresAt);
     }
 
     public async Task<AuthResult> RefreshAsync(string rawRefreshToken)
@@ -82,7 +83,7 @@ public class AuthService(
             throw new UnauthorizedException(InvalidRefreshToken);
         }
 
-        return await IssueTokensAsync(token.User, token.FamilyId);
+        return await IssueTokensAsync(token.User, token.FamilyId, token.SessionExpiresAt);
     }
 
     public async Task LogoutAsync(string rawRefreshToken)
@@ -107,16 +108,17 @@ public class AuthService(
             ?? throw new UnauthorizedException("The user of this token no longer exists.");
     }
 
-    private async Task<AuthResult> IssueTokensAsync(User user, Guid familyId)
+    private async Task<AuthResult> IssueTokensAsync(User user, Guid familyId, DateTime sessionExpiresAt)
     {
-        var refreshToken = tokenService.CreateRefreshToken();
+        var refreshToken = tokenService.CreateRefreshToken(sessionExpiresAt);
 
         db.RefreshTokens.Add(new RefreshToken
         {
             UserId = user.Id,
             TokenHash = refreshToken.TokenHash,
             FamilyId = familyId,
-            ExpiresAt = refreshToken.ExpiresAt
+            ExpiresAt = refreshToken.ExpiresAt,
+            SessionExpiresAt = sessionExpiresAt
         });
         await db.SaveChangesAsync();
 

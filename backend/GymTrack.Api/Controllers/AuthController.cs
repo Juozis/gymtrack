@@ -45,8 +45,10 @@ public class AuthController(IAuthService authService) : ControllerBase
     }
 
     [HttpPost("refresh")]
+    [ValidateOrigin]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [EndpointSummary("Refresh access token")]
     public async Task<ActionResult<AccessTokenDto>> Refresh()
     {
@@ -70,7 +72,9 @@ public class AuthController(IAuthService authService) : ControllerBase
     }
 
     [HttpPost("logout")]
+    [ValidateOrigin]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [EndpointSummary("Log out")]
     public async Task<IActionResult> Logout()
     {

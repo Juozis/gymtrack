@@ -9,6 +9,7 @@ public class RefreshToken
     public Guid FamilyId { get; set; }
 
     public DateTime ExpiresAt { get; set; }
+    public DateTime SessionExpiresAt { get; set; }
     public DateTime? UsedAt { get; set; }
     public DateTime? RevokedAt { get; set; }
 }

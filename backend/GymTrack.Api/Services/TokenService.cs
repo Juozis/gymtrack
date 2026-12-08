@@ -36,14 +36,14 @@ public class TokenService(IOptions<JwtOptions> options) : ITokenService
         return new JsonWebTokenHandler().CreateToken(descriptor);
     }
 
-    public GeneratedRefreshToken CreateRefreshToken()
+    public GeneratedRefreshToken CreateRefreshToken(DateTime sessionExpiresAt)
     {
         var rawToken = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(64));
 
-        return new GeneratedRefreshToken(
-            rawToken,
-            HashToken(rawToken),
-            DateTime.UtcNow.AddDays(_jwt.RefreshTokenDays));
+        var idleExpiresAt = DateTime.UtcNow.AddDays(_jwt.RefreshTokenDays);
+        var expiresAt = idleExpiresAt < sessionExpiresAt ? idleExpiresAt : sessionExpiresAt;
+
+        return new GeneratedRefreshToken(rawToken, HashToken(rawToken), expiresAt);
     }
 
     public string HashToken(string rawToken) =>

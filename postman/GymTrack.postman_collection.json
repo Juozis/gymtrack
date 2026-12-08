@@ -409,7 +409,14 @@
                   "const setCookie = pm.response.headers.get(\"Set-Cookie\") || \"\";",
                   "const match = setCookie.match(/refreshToken=([^;]+)/);",
                   "pm.test(\"Sets the refresh token cookie\", () => pm.expect(match).to.not.be.null);",
-                  "if (match) pm.collectionVariables.set(\"userRefreshToken\", match[1]);"
+                  "if (match) pm.collectionVariables.set(\"userRefreshToken\", match[1]);",
+                  "",
+                  "pm.test(\"Refresh cookie expires after the 7 day idle timeout\", () => {",
+                  "    const expires = setCookie.match(/expires=([^;]+)/i);",
+                  "    pm.expect(expires).to.not.be.null;",
+                  "    const days = (new Date(expires[1]) - Date.now()) / (24 * 60 * 60 * 1000);",
+                  "    pm.expect(days).to.be.within(6.9, 7.01);",
+                  "});"
                 ]
               }
             }
@@ -498,8 +505,53 @@
     },
     {
       "name": "Session",
-      "description": "Refresh token rotation, reuse detection and logout. Requests that need a specific refresh token disable the cookie jar and send the Cookie header themselves.",
+      "description": "Refresh token rotation, reuse detection, CSRF origin check and logout. Requests that need a specific refresh token disable the cookie jar and send the Cookie header themselves. The Origin header is set by hand to act like a browser: http://localhost:5173 is the allowed frontend origin, https://evil.example is another site.",
       "item": [
+        {
+          "name": "403 - Refresh from another site",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", () => pm.response.to.have.status(403));",
+                  "",
+                  "pm.test(\"Problem details with status 403\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(403);",
+                  "    pm.expect(body.title).to.be.a(\"string\");",
+                  "});",
+                  "",
+                  "pm.test(\"No new refresh token cookie is set\", () => pm.expect(pm.response.headers.get(\"Set-Cookie\") || \"\").to.not.include(\"refreshToken=\"));",
+                  "",
+                  "// The cookie is valid, but the request came from another site (CSRF), so it is rejected",
+                  "// before the token is touched. The next request uses the same token successfully."
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "refreshToken={{userRefreshToken}}"
+              },
+              {
+                "key": "Origin",
+                "value": "https://evil.example"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/refresh",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
         {
           "name": "Refresh access token",
           "event": [
@@ -529,7 +581,9 @@
                   "    pm.expect(header).to.include(\"secure\");",
                   "    pm.expect(header).to.include(\"samesite=strict\");",
                   "    pm.expect(header).to.include(\"path=/api/auth\");",
-                  "});"
+                  "});",
+                  "",
+                  "// Sent with the allowed frontend Origin, so the CSRF check lets it through."
                 ]
               }
             }
@@ -540,6 +594,10 @@
               {
                 "key": "Cookie",
                 "value": "refreshToken={{userRefreshToken}}"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
               }
             ],
             "url": "{{baseUrl}}/api/auth/refresh",
@@ -647,6 +705,84 @@
           "request": {
             "method": "POST",
             "header": [],
+            "url": "{{baseUrl}}/api/auth/refresh",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "403 - Log out from another site",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", () => pm.response.to.have.status(403));",
+                  "",
+                  "pm.test(\"Problem details with status 403\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(403);",
+                  "    pm.expect(body.title).to.be.a(\"string\");",
+                  "});",
+                  "",
+                  "pm.test(\"Cookie is not removed\", () => pm.expect(pm.response.headers.get(\"Set-Cookie\") || \"\").to.not.include(\"refreshToken=\"));",
+                  "",
+                  "// Another site cannot log the user out (logout CSRF)."
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "refreshToken={{adminRefreshToken}}"
+              },
+              {
+                "key": "Origin",
+                "value": "https://evil.example"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/logout",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Refresh still works after the rejected logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "",
+                  "// The rejected logout did not revoke anything. Keep the rotated token for the real logout.",
+                  "const match = (pm.response.headers.get(\"Set-Cookie\") || \"\").match(/refreshToken=([^;]+)/);",
+                  "if (match) pm.collectionVariables.set(\"adminRefreshToken\", match[1]);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "refreshToken={{adminRefreshToken}}"
+              }
+            ],
             "url": "{{baseUrl}}/api/auth/refresh",
             "auth": {
               "type": "noauth"

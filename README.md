@@ -89,7 +89,7 @@ OpenAPI specifikacija: [docs/openapi.json](docs/openapi.json).
 
 ## Autorizacija
 
-Prisijungus grąžinamas JWT prieigos žetonas (galioja 10 min., siunčiamas `Authorization: Bearer` antraštėje) ir atnaujinimo žetonas (galioja 7 d., saugomas `HttpOnly`, `Secure` cookie). Kiekvieną kartą atnaujinant išduodamas naujas atnaujinimo žetonas, o pakartotinai panaudojus seną - atšaukiama visa sesija. Atsijungus atnaujinimo žetonas atšaukiamas.
+Prisijungus grąžinamas JWT prieigos žetonas (galioja 10 min., siunčiamas `Authorization: Bearer` antraštėje) ir atnaujinimo žetonas (galioja 7 d., saugomas `HttpOnly`, `Secure` cookie). Kiekvieną kartą atnaujinant išduodamas naujas atnaujinimo žetonas, o pakartotinai panaudojus seną - atšaukiama visa sesija. Atsijungus atnaujinimo žetonas atšaukiamas. Nenaudojama sesija baigiasi po 7 d., o bet kuriuo atveju - po 180 d. nuo prisijungimo. Atnaujinimo ir atsijungimo užklausos iš kitų svetainių (pagal `Origin` antraštę) atmetamos su 403 (CSRF apsauga).
 
 | Rolė    | Teisės                                                                                 |
 | ------- | -------------------------------------------------------------------------------------- |
