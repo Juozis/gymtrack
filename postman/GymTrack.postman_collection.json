@@ -129,6 +129,7 @@
                   "",
                   "const body = pm.response.json();",
                   "pm.test(\"Email is stored in lower case\", () => pm.expect(body.email).to.eql(pm.collectionVariables.get(\"newUserEmail\")));",
+                  "pm.test(\"Display name is trimmed\", () => pm.expect(body.displayName).to.eql(\"Postman Tester\"));",
                   "pm.test(\"New accounts always get the User role\", () => pm.expect(body.role).to.eql(\"User\"));",
                   "pm.test(\"Password is never returned\", () => {",
                   "    pm.expect(body).to.not.have.property(\"password\");",
@@ -149,7 +150,7 @@
             "url": "{{baseUrl}}/api/auth/register",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"  Postman.{{newUserSuffix}}@Example.com \",\n  \"password\": \"{{newUserPassword}}\",\n  \"role\": \"Admin\"\n}",
+              "raw": "{\n  \"email\": \"  Postman.{{newUserSuffix}}@Example.com \",\n  \"displayName\": \"  Postman Tester \",\n  \"password\": \"{{newUserPassword}}\",\n  \"role\": \"Admin\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -191,7 +192,7 @@
             "url": "{{baseUrl}}/api/auth/register",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"{{newUserEmail}}\",\n  \"password\": \"{{newUserPassword}}\"\n}",
+              "raw": "{\n  \"email\": \"{{newUserEmail}}\",\n  \"displayName\": \"Postman Tester\",\n  \"password\": \"{{newUserPassword}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -219,7 +220,8 @@
                   "    pm.expect(body.title).to.be.a(\"string\");",
                   "});",
                   "",
-                  "pm.test(\"Error points to 'password'\", () => pm.expect(pm.response.json().errors).to.have.property(\"password\"));"
+                  "pm.test(\"Error points to 'password'\", () => pm.expect(pm.response.json().errors).to.have.property(\"password\"));",
+                  "pm.test(\"Error points to blank 'displayName'\", () => pm.expect(pm.response.json().errors).to.have.property(\"displayName\"));"
                 ]
               }
             }
@@ -235,7 +237,7 @@
             "url": "{{baseUrl}}/api/auth/register",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"short.password@example.com\",\n  \"password\": \"123\"\n}",
+              "raw": "{\n  \"email\": \"short.password@example.com\",\n  \"displayName\": \"   \",\n  \"password\": \"123\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -448,6 +450,7 @@
                   "const body = pm.response.json();",
                   "pm.test(\"Returns the logged in user\", () => {",
                   "    pm.expect(body.email).to.eql(pm.collectionVariables.get(\"userEmail\"));",
+                  "    pm.expect(body.displayName).to.be.a(\"string\").and.not.be.empty;",
                   "    pm.expect(body.role).to.eql(\"User\");",
                   "});"
                 ]

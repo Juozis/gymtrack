@@ -17,6 +17,7 @@ public class GymTrackDbContext(DbContextOptions<GymTrackDbContext> options) : Db
         modelBuilder.Entity<User>(entity =>
         {
             entity.Property(u => u.Email).HasMaxLength(254);
+            entity.Property(u => u.DisplayName).HasMaxLength(50);
             entity.Property(u => u.PasswordHash).HasMaxLength(500);
             entity.Property(u => u.Role).HasConversion<string>().HasMaxLength(20);
             entity.HasIndex(u => u.Email).IsUnique();

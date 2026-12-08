@@ -26,9 +26,9 @@ public static class DbSeeder
         context.Set<Exercise>().AddRange(bench, inclineDumbbell, deadlift, pullUp, squat, legPress,
             overheadPress, lateralRaise, bicepsCurl, tricepsPushdown, legRaise);
 
-        var admin = CreateUser("admin@gymtrack.lt", "Admin123!", UserRole.Admin);
-        var jonas = CreateUser("jonas@gymtrack.lt", "User123!", UserRole.User);
-        var ieva = CreateUser("ieva@gymtrack.lt", "User123!", UserRole.User);
+        var admin = CreateUser("admin@gymtrack.lt", "Gym Admin", "Admin123!", UserRole.Admin);
+        var jonas = CreateUser("jonas@gymtrack.lt", "Jonas Petrauskas", "User123!", UserRole.User);
+        var ieva = CreateUser("ieva@gymtrack.lt", "Ieva Kazlauskienė", "User123!", UserRole.User);
 
         context.Set<User>().AddRange(admin, jonas, ieva);
 
@@ -108,9 +108,9 @@ public static class DbSeeder
 
     private static readonly PasswordHasher<User> PasswordHasher = new();
 
-    private static User CreateUser(string email, string password, UserRole role)
+    private static User CreateUser(string email, string displayName, string password, UserRole role)
     {
-        var user = new User { Email = email, Role = role };
+        var user = new User { Email = email, DisplayName = displayName, Role = role };
         user.PasswordHash = PasswordHasher.HashPassword(user, password);
         return user;
     }

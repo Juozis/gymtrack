@@ -2298,12 +2298,17 @@
       "RegisterDto": {
         "required": [
           "email",
+          "displayName",
           "password"
         ],
         "type": "object",
         "properties": {
           "email": {
             "maxLength": 254,
+            "type": "string"
+          },
+          "displayName": {
+            "maxLength": 50,
             "type": "string"
           },
           "password": {
@@ -2449,6 +2454,9 @@
             "format": "int32"
           },
           "email": {
+            "type": "string"
+          },
+          "displayName": {
             "type": "string"
           },
           "role": {

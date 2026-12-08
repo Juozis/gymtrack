@@ -26,7 +26,7 @@ public class AuthService(
         if (await db.Users.AnyAsync(u => u.Email == email))
             throw new ConflictException("An account with this email already exists.");
 
-        var user = new User { Email = email, Role = UserRole.User };
+        var user = new User { Email = email, DisplayName = dto.DisplayName.Trim(), Role = UserRole.User };
         user.PasswordHash = passwordHasher.HashPassword(user, dto.Password);
 
         db.Users.Add(user);
