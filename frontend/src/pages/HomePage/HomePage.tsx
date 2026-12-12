@@ -1,5 +1,5 @@
 import { Title } from '@mantine/core';
 
-export function HomePage() {
+export const HomePage = () => {
   return <Title>GymTrack</Title>;
-}
+};

@@ -7,7 +7,7 @@ import { theme } from '@/styles/theme';
 
 const queryClient = new QueryClient();
 
-export default function App() {
+export const App = () => {
   return (
     <MantineProvider theme={theme}>
       <Notifications />
@@ -16,4 +16,4 @@ export default function App() {
       </QueryClientProvider>
     </MantineProvider>
   );
-}
+};

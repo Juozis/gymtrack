@@ -1,7 +1,7 @@
 import { Container } from '@mantine/core';
 import { Outlet } from 'react-router';
 
-export function Layout() {
+export const Layout = () => {
   return (
     <>
       <header>GymTrack</header>
@@ -11,4 +11,4 @@ export function Layout() {
       <footer>© GymTrack</footer>
     </>
   );
-}
+};

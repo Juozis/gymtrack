@@ -8,39 +8,39 @@ import type {
   UpdateExerciseRequest,
 } from './types';
 
-export async function getExercises(muscleGroup?: MuscleGroup) {
+export const getExercises = async (muscleGroup?: MuscleGroup) => {
   const { data } = await api.get<Exercise[]>('/exercises', {
     params: { muscleGroup },
   });
   return data;
-}
+};
 
-export async function getExercise(id: number) {
+export const getExercise = async (id: number) => {
   const { data } = await api.get<Exercise>(`/exercises/${id}`);
   return data;
-}
+};
 
-export async function createExercise(request: CreateExerciseRequest) {
+export const createExercise = async (request: CreateExerciseRequest) => {
   const { data } = await api.post<Exercise>('/exercises', request);
   return data;
-}
+};
 
-export async function updateExercise(
+export const updateExercise = async (
   id: number,
   request: UpdateExerciseRequest,
-) {
+) => {
   const { data } = await api.put<Exercise>(`/exercises/${id}`, request);
   return data;
-}
+};
 
-export async function deleteExercise(id: number) {
+export const deleteExercise = async (id: number) => {
   await api.delete(`/exercises/${id}`);
-}
+};
 
-export async function getExerciseProgress(
+export const getExerciseProgress = async (
   id: number,
   query: DateRangeQuery = {},
-) {
+) => {
   const { data } = await api.get<ExerciseProgress>(
     `/exercises/${id}/progress`,
     {
@@ -48,4 +48,4 @@ export async function getExerciseProgress(
     },
   );
   return data;
-}
+};

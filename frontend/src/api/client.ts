@@ -10,15 +10,15 @@ let accessToken: string | null = null;
 let onSessionExpired: (() => void) | null = null;
 let refreshPromise: Promise<void> | null = null;
 
-export function setAccessToken(token: string | null) {
+export const setAccessToken = (token: string | null) => {
   accessToken = token;
-}
+};
 
-export function setSessionExpiredHandler(handler: (() => void) | null) {
+export const setSessionExpiredHandler = (handler: (() => void) | null) => {
   onSessionExpired = handler;
-}
+};
 
-export function refreshAccessToken(): Promise<void> {
+export const refreshAccessToken = (): Promise<void> => {
   refreshPromise ??= axios
     .post<AccessToken>(`${API_BASE_URL}/auth/refresh`)
     .then((response) => {
@@ -29,7 +29,7 @@ export function refreshAccessToken(): Promise<void> {
     });
 
   return refreshPromise;
-}
+};
 
 export const api = axios.create({ baseURL: API_BASE_URL });
 

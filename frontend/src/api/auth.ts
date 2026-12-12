@@ -1,21 +1,21 @@
 import { api } from './client';
 import type { AccessToken, LoginRequest, RegisterRequest, User } from './types';
 
-export async function register(request: RegisterRequest) {
+export const register = async (request: RegisterRequest) => {
   const { data } = await api.post<User>('/auth/register', request);
   return data;
-}
+};
 
-export async function login(request: LoginRequest) {
+export const login = async (request: LoginRequest) => {
   const { data } = await api.post<AccessToken>('/auth/login', request);
   return data;
-}
+};
 
-export async function logout() {
+export const logout = async () => {
   await api.post('/auth/logout');
-}
+};
 
-export async function getCurrentUser() {
+export const getCurrentUser = async () => {
   const { data } = await api.get<User>('/auth/me');
   return data;
-}
+};
