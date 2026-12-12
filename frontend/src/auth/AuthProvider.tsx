@@ -61,13 +61,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const logout = async () => {
-    try {
-      await authApi.logout();
-    } finally {
-      setAccessToken(null);
-      setUser(null);
-      queryClient.clear();
-    }
+    await authApi.logout().catch(() => {});
+    setAccessToken(null);
+    setUser(null);
+    queryClient.clear();
   };
 
   const status: AuthStatus = isRestoring
