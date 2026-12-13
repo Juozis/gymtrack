@@ -10,7 +10,7 @@ const queryClient = new QueryClient();
 
 export const App = () => {
   return (
-    <MantineProvider theme={theme}>
+    <MantineProvider theme={theme} forceColorScheme="dark">
       <Notifications />
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
