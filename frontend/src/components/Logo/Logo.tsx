@@ -10,7 +10,7 @@ interface LogoProps {
 export const Logo = ({ onClick }: LogoProps) => {
   return (
     <Link to="/" className={classes.logo} onClick={onClick}>
-      <ThemeIcon size="lg" radius="md" aria-hidden>
+      <ThemeIcon size="lg" aria-hidden>
         <IconBarbell size={22} stroke={2} />
       </ThemeIcon>
       <span className={classes.text}>

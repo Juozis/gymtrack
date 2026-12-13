@@ -40,6 +40,7 @@ export const theme = createTheme({
   primaryShade: 4,
   autoContrast: true,
   cursorType: 'pointer',
+  defaultRadius: 'xs',
   fontFamily: 'Saira, system-ui, sans-serif',
   headings: {
     fontFamily: "'Saira Condensed', Saira, system-ui, sans-serif",

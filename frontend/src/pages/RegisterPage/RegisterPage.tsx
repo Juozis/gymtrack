@@ -4,9 +4,7 @@ import {
   Button,
   PasswordInput,
   Stack,
-  Text,
   TextInput,
-  Title,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { IconAlertCircle } from '@tabler/icons-react';
@@ -15,6 +13,7 @@ import { useForm } from 'react-hook-form';
 import { Link, Navigate } from 'react-router';
 import { getApiErrorMessage } from '@/api/errors';
 import { useAuth } from '@/auth/useAuth';
+import { AuthCard } from '@/components/AuthCard';
 import { setServerErrors } from '@/utils/form';
 
 interface RegisterFormValues {
@@ -71,9 +70,17 @@ export const RegisterPage = () => {
   };
 
   return (
-    <Stack>
-      <Title order={2}>Create account</Title>
-
+    <AuthCard
+      title="Create account"
+      footer={
+        <>
+          Already have an account?{' '}
+          <Anchor component={Link} to="/login">
+            Log in
+          </Anchor>
+        </>
+      }
+    >
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <Stack>
           {formError && (
@@ -136,13 +143,6 @@ export const RegisterPage = () => {
           </Button>
         </Stack>
       </form>
-
-      <Text size="sm">
-        Already have an account?{' '}
-        <Anchor component={Link} to="/login">
-          Log in
-        </Anchor>
-      </Text>
-    </Stack>
+    </AuthCard>
   );
 };

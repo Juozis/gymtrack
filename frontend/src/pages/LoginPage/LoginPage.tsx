@@ -4,9 +4,7 @@ import {
   Button,
   PasswordInput,
   Stack,
-  Text,
   TextInput,
-  Title,
 } from '@mantine/core';
 import { IconAlertCircle } from '@tabler/icons-react';
 import { useState } from 'react';
@@ -15,6 +13,7 @@ import { Link, Navigate, useLocation } from 'react-router';
 import { getApiErrorMessage } from '@/api/errors';
 import type { LoginRequest } from '@/api/types';
 import { useAuth } from '@/auth/useAuth';
+import { AuthCard } from '@/components/AuthCard';
 
 export const LoginPage = () => {
   const { status, login } = useAuth();
@@ -41,9 +40,17 @@ export const LoginPage = () => {
   };
 
   return (
-    <Stack>
-      <Title order={2}>Log in</Title>
-
+    <AuthCard
+      title="Log in"
+      footer={
+        <>
+          No account?{' '}
+          <Anchor component={Link} to="/register">
+            Register
+          </Anchor>
+        </>
+      }
+    >
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <Stack>
           {formError && (
@@ -77,13 +84,6 @@ export const LoginPage = () => {
           </Button>
         </Stack>
       </form>
-
-      <Text size="sm">
-        No account?{' '}
-        <Anchor component={Link} to="/register">
-          Register
-        </Anchor>
-      </Text>
-    </Stack>
+    </AuthCard>
   );
 };
