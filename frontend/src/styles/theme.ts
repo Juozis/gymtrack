@@ -1,4 +1,12 @@
-import { createTheme, type MantineColorsTuple, Title } from '@mantine/core';
+import {
+  ActionIcon,
+  Badge,
+  Button,
+  createTheme,
+  type MantineColorsTuple,
+  ThemeIcon,
+  Title,
+} from '@mantine/core';
 
 const yellow: MantineColorsTuple = [
   '#fefce8',
@@ -31,12 +39,18 @@ export const theme = createTheme({
   primaryColor: 'yellow',
   primaryShade: 4,
   autoContrast: true,
+  cursorType: 'pointer',
   fontFamily: 'Saira, system-ui, sans-serif',
   headings: {
     fontFamily: "'Saira Condensed', Saira, system-ui, sans-serif",
     fontWeight: '700',
   },
   components: {
+    // Mantine applies autoContrast only when a variant is set (without it, filled text stays white on yellow).
+    ActionIcon: ActionIcon.extend({ defaultProps: { variant: 'filled' } }),
+    Badge: Badge.extend({ defaultProps: { variant: 'filled' } }),
+    Button: Button.extend({ defaultProps: { variant: 'filled' } }),
+    ThemeIcon: ThemeIcon.extend({ defaultProps: { variant: 'filled' } }),
     Title: Title.extend({
       styles: { root: { textTransform: 'uppercase', letterSpacing: '0.02em' } },
     }),

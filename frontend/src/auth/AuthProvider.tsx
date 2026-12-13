@@ -10,7 +10,11 @@ import {
 import type { LoginRequest, RegisterRequest, User } from '@/api/types';
 import { AuthContext, type AuthStatus } from './AuthContext';
 
-export const AuthProvider = ({ children }: { children: ReactNode }) => {
+interface AuthProviderProps {
+  children: ReactNode;
+}
+
+export const AuthProvider = ({ children }: AuthProviderProps) => {
   const queryClient = useQueryClient();
   const [user, setUser] = useState<User | null>(null);
   const [isRestoring, setIsRestoring] = useState(true);

@@ -1,0 +1,19 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: rem(10px);
+  color: var(--mantine-color-text);
+  text-decoration: none;
+}
+
+.text {
+  font-family: var(--mantine-font-family-headings);
+  font-size: rem(24px);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.accent {
+  color: var(--mantine-primary-color-filled);
+}

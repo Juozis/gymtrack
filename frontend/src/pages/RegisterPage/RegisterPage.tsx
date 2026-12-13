@@ -83,6 +83,17 @@ export const RegisterPage = () => {
           )}
 
           <TextInput
+            label="Display name"
+            autoComplete="nickname"
+            withAsterisk
+            error={errors.displayName?.message}
+            {...register('displayName', {
+              required: 'Display name is required',
+              maxLength: { value: 50, message: 'At most 50 characters' },
+            })}
+          />
+
+          <TextInput
             label="Email"
             type="email"
             autoComplete="email"
@@ -92,17 +103,6 @@ export const RegisterPage = () => {
               required: 'Email is required',
               maxLength: { value: 254, message: 'Email is too long' },
               pattern: { value: /^\S+@\S+$/, message: 'Enter a valid email' },
-            })}
-          />
-
-          <TextInput
-            label="Display name"
-            autoComplete="nickname"
-            withAsterisk
-            error={errors.displayName?.message}
-            {...register('displayName', {
-              required: 'Display name is required',
-              maxLength: { value: 50, message: 'At most 50 characters' },
             })}
           />
 

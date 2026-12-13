@@ -1,43 +1,80 @@
-import { Anchor, Button, Container, Group, Text } from '@mantine/core';
-import { Link, Outlet } from 'react-router';
-import { useAuth } from '@/auth/useAuth';
+import {
+  Burger,
+  Container,
+  Drawer,
+  Text,
+  useMantineTheme,
+} from '@mantine/core';
+import { useDisclosure, useMediaQuery } from '@mantine/hooks';
+import { useEffect } from 'react';
+import { Outlet } from 'react-router';
+import { Logo } from '@/components/Logo';
+import classes from './Layout.module.css';
+import { NavLinks } from './NavLinks';
+import { UserSection } from './UserSection';
+
+const CURRENT_YEAR = new Date().getFullYear();
 
 export const Layout = () => {
-  const { user, status, logout } = useAuth();
+  const theme = useMantineTheme();
+  const [drawerOpened, { toggle: toggleDrawer, close: closeDrawer }] =
+    useDisclosure(false);
+  const isDesktop = useMediaQuery(`(min-width: ${theme.breakpoints.md})`);
+
+  useEffect(() => {
+    if (isDesktop) {
+      closeDrawer();
+    }
+  }, [isDesktop, closeDrawer]);
 
   return (
-    <>
-      <header>
-        <Group justify="space-between" p="md">
-          <Anchor component={Link} to="/" fw={700}>
-            GymTrack
-          </Anchor>
+    <div className={classes.root}>
+      <header className={classes.header}>
+        <Container size="lg" className={classes.headerInner}>
+          <div className={classes.brand}>
+            <Logo />
+            <div className={classes.desktopOnly}>
+              <NavLinks />
+            </div>
+          </div>
 
-          {user && (
-            <Group>
-              <Text>{user.displayName}</Text>
-              <Button variant="subtle" onClick={logout}>
-                Log out
-              </Button>
-            </Group>
-          )}
+          <div className={classes.desktopOnly}>
+            <UserSection />
+          </div>
 
-          {status === 'guest' && (
-            <Group>
-              <Button component={Link} to="/login" variant="subtle">
-                Log in
-              </Button>
-              <Button component={Link} to="/register">
-                Register
-              </Button>
-            </Group>
-          )}
-        </Group>
+          <Burger
+            opened={drawerOpened}
+            onClick={toggleDrawer}
+            className={classes.burger}
+            aria-label="Toggle navigation"
+          />
+        </Container>
       </header>
-      <Container component="main">
+
+      <Drawer
+        opened={drawerOpened}
+        onClose={closeDrawer}
+        position="right"
+        size={280}
+        title={<Logo onClick={closeDrawer} />}
+      >
+        <NavLinks vertical onNavigate={closeDrawer} />
+        <div className={classes.drawerUser}>
+          <UserSection vertical onNavigate={closeDrawer} />
+        </div>
+      </Drawer>
+
+      <Container component="main" size="lg" className={classes.main}>
         <Outlet />
       </Container>
-      <footer>© GymTrack</footer>
-    </>
+
+      <footer className={classes.footer}>
+        <Container size="lg">
+          <Text size="sm" c="dimmed">
+            © {CURRENT_YEAR} GymTrack
+          </Text>
+        </Container>
+      </footer>
+    </div>
   );
 };
