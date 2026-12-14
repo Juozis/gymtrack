@@ -8,13 +8,16 @@ import {
   Text,
   Title,
 } from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
 import { IconAlertCircle, IconPlus } from '@tabler/icons-react';
+import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { getApiErrorMessage } from '@/api/errors';
 import { type Exercise, MUSCLE_GROUPS, type MuscleGroup } from '@/api/types';
 import { useAuth } from '@/auth/useAuth';
 import { useExercises } from '@/hooks/useExercises';
 import { ExerciseCard } from './ExerciseCard';
+import { ExerciseFormModal } from './ExerciseFormModal';
 import classes from './ExerciseCatalog.module.css';
 
 const GRID_COLUMNS = { base: 1, xs: 2, md: 3, lg: 4 };
@@ -34,13 +37,23 @@ export const ExerciseCatalog = () => {
     isPlaceholderData,
     refetch,
   } = useExercises(muscleGroup);
+  const [formOpened, { open: openForm, close: closeForm }] = useDisclosure();
+  const [editingExercise, setEditingExercise] = useState<Exercise | null>(null);
 
   const handleMuscleGroupChange = (value: string | null) => {
     setSearchParams(value ? { muscleGroup: value } : {}, { replace: true });
   };
 
-  const handleCreate = () => {};
-  const handleEdit = (_exercise: Exercise) => {};
+  const handleCreate = () => {
+    setEditingExercise(null);
+    openForm();
+  };
+
+  const handleEdit = (exercise: Exercise) => {
+    setEditingExercise(exercise);
+    openForm();
+  };
+
   const handleDelete = (_exercise: Exercise) => {};
 
   const renderContent = () => {
@@ -122,6 +135,14 @@ export const ExerciseCatalog = () => {
       </div>
 
       {renderContent()}
+
+      {isAdmin && (
+        <ExerciseFormModal
+          opened={formOpened}
+          onClose={closeForm}
+          exercise={editingExercise}
+        />
+      )}
     </section>
   );
 };
