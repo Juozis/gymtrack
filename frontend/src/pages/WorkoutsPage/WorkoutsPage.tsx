@@ -101,7 +101,7 @@ export const WorkoutsPage = () => {
     return (
       <>
         <Stack
-          className={shared.stale}
+          className={`${shared.stale} ${shared.fadeInList}`}
           data-stale={isPlaceholderData || undefined}
         >
           {data.items.map((workout) => (

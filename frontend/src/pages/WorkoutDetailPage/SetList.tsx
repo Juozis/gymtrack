@@ -93,7 +93,7 @@ export const SetList = ({ workoutExercise }: SetListProps) => {
             </Table.Th>
           </Table.Tr>
         </Table.Thead>
-        <Table.Tbody>
+        <Table.Tbody className={shared.fadeInList}>
           {sets.map((set, index) => (
             <Table.Tr key={set.id}>
               <Table.Td>{index + 1}</Table.Td>

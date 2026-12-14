@@ -68,7 +68,7 @@ export const WorkoutExerciseList = ({
     }
 
     return (
-      <Stack>
+      <Stack className={shared.fadeInList}>
         {workoutExercises.map((workoutExercise, index) => (
           <WorkoutExerciseCard
             key={workoutExercise.id}

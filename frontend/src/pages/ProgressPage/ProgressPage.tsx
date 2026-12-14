@@ -134,7 +134,7 @@ export const ProgressPage = () => {
               <Table.Th>Volume</Table.Th>
             </Table.Tr>
           </Table.Thead>
-          <Table.Tbody>
+          <Table.Tbody className={shared.fadeInList}>
             {progress.entries.toReversed().map((entry) => (
               <Table.Tr key={entry.workoutId}>
                 <Table.Td>

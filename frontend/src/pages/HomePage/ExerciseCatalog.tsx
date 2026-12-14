@@ -92,7 +92,7 @@ export const ExerciseCatalog = () => {
     return (
       <SimpleGrid
         cols={GRID_COLUMNS}
-        className={shared.stale}
+        className={`${shared.stale} ${shared.fadeInList}`}
         data-stale={isPlaceholderData || undefined}
       >
         {exercises.map((exercise) => (

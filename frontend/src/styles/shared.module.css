@@ -30,6 +30,48 @@
   }
 }
 
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(rem(8px));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.fadeInList > * {
+  animation: fadeInUp 300ms ease-out both;
+}
+
+.fadeInList > :nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.fadeInList > :nth-child(3) {
+  animation-delay: 80ms;
+}
+
+.fadeInList > :nth-child(4) {
+  animation-delay: 120ms;
+}
+
+.fadeInList > :nth-child(5) {
+  animation-delay: 160ms;
+}
+
+.fadeInList > :nth-child(n + 6) {
+  animation-delay: 200ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fadeInList > * {
+    animation: none;
+  }
+}
+
 .cardTitle {
   font-size: var(--mantine-h4-font-size);
 }
