@@ -14,6 +14,7 @@ import { type Exercise, MUSCLE_GROUPS, type MuscleGroup } from '@/api/types';
 import { useAuth } from '@/auth/useAuth';
 import { QueryError } from '@/components/QueryError';
 import { useExercises } from '@/hooks/useExercises';
+import { useUpdateSearchParams } from '@/hooks/useUpdateSearchParams';
 import shared from '@/styles/shared.module.css';
 import { DeleteExerciseModal } from './DeleteExerciseModal';
 import { ExerciseCard } from './ExerciseCard';
@@ -26,7 +27,8 @@ const parseMuscleGroup = (value: string | null): MuscleGroup | undefined =>
 
 export const ExerciseCatalog = () => {
   const { isAdmin } = useAuth();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
+  const updateParams = useUpdateSearchParams();
   const muscleGroup = parseMuscleGroup(searchParams.get('muscleGroup'));
   const {
     data: exercises,
@@ -43,10 +45,6 @@ export const ExerciseCatalog = () => {
   const [deletingExercise, setDeletingExercise] = useState<Exercise | null>(
     null,
   );
-
-  const handleMuscleGroupChange = (value: string | null) => {
-    setSearchParams(value ? { muscleGroup: value } : {}, { replace: true });
-  };
 
   const handleCreate = () => {
     setEditingExercise(null);
@@ -118,7 +116,7 @@ export const ExerciseCatalog = () => {
             placeholder="All"
             data={[...MUSCLE_GROUPS]}
             value={muscleGroup ?? null}
-            onChange={handleMuscleGroupChange}
+            onChange={(value) => updateParams({ muscleGroup: value })}
             clearable
             w={160}
           />
