@@ -16,6 +16,7 @@ import { getApiErrorMessage } from '@/api/errors';
 import { type Exercise, MUSCLE_GROUPS, type MuscleGroup } from '@/api/types';
 import { useAuth } from '@/auth/useAuth';
 import { useExercises } from '@/hooks/useExercises';
+import { DeleteExerciseModal } from './DeleteExerciseModal';
 import { ExerciseCard } from './ExerciseCard';
 import { ExerciseFormModal } from './ExerciseFormModal';
 import classes from './ExerciseCatalog.module.css';
@@ -39,6 +40,11 @@ export const ExerciseCatalog = () => {
   } = useExercises(muscleGroup);
   const [formOpened, { open: openForm, close: closeForm }] = useDisclosure();
   const [editingExercise, setEditingExercise] = useState<Exercise | null>(null);
+  const [deleteOpened, { open: openDelete, close: closeDelete }] =
+    useDisclosure();
+  const [deletingExercise, setDeletingExercise] = useState<Exercise | null>(
+    null,
+  );
 
   const handleMuscleGroupChange = (value: string | null) => {
     setSearchParams(value ? { muscleGroup: value } : {}, { replace: true });
@@ -54,7 +60,10 @@ export const ExerciseCatalog = () => {
     openForm();
   };
 
-  const handleDelete = (_exercise: Exercise) => {};
+  const handleDelete = (exercise: Exercise) => {
+    setDeletingExercise(exercise);
+    openDelete();
+  };
 
   const renderContent = () => {
     if (isPending) {
@@ -137,11 +146,18 @@ export const ExerciseCatalog = () => {
       {renderContent()}
 
       {isAdmin && (
-        <ExerciseFormModal
-          opened={formOpened}
-          onClose={closeForm}
-          exercise={editingExercise}
-        />
+        <>
+          <ExerciseFormModal
+            opened={formOpened}
+            onClose={closeForm}
+            exercise={editingExercise}
+          />
+          <DeleteExerciseModal
+            opened={deleteOpened}
+            onClose={closeDelete}
+            exercise={deletingExercise}
+          />
+        </>
       )}
     </section>
   );
