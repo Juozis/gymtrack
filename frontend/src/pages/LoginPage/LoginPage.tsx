@@ -14,6 +14,7 @@ import { getApiErrorMessage } from '@/api/errors';
 import type { LoginRequest } from '@/api/types';
 import { useAuth } from '@/auth/useAuth';
 import { AuthCard } from '@/components/AuthCard';
+import { ROUTES } from '@/constants/routes';
 
 export const LoginPage = () => {
   const { status, login } = useAuth();
@@ -26,7 +27,8 @@ export const LoginPage = () => {
   } = useForm<LoginRequest>({ defaultValues: { email: '', password: '' } });
 
   if (status === 'authenticated') {
-    const from = (location.state as { from?: string } | null)?.from ?? '/';
+    const from =
+      (location.state as { from?: string } | null)?.from ?? ROUTES.home;
     return <Navigate to={from} replace />;
   }
 
@@ -45,7 +47,7 @@ export const LoginPage = () => {
       footer={
         <>
           No account?{' '}
-          <Anchor component={Link} to="/register">
+          <Anchor component={Link} to={ROUTES.register}>
             Register
           </Anchor>
         </>

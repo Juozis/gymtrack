@@ -5,18 +5,19 @@ import {
 } from '@tabler/icons-react';
 import { NavLink } from 'react-router';
 import { useAuth } from '@/auth/useAuth';
+import { ROUTES } from '@/constants/routes';
 import classes from './NavLinks.module.css';
 
 const NAV_LINKS = [
-  { to: '/', label: 'Home', icon: IconHome, requiresAuth: false },
+  { to: ROUTES.home, label: 'Home', icon: IconHome, requiresAuth: false },
   {
-    to: '/workouts',
+    to: ROUTES.workouts,
     label: 'My workouts',
     icon: IconClipboardList,
     requiresAuth: true,
   },
   {
-    to: '/progress',
+    to: ROUTES.progress,
     label: 'Progress',
     icon: IconTrendingUp,
     requiresAuth: true,
@@ -43,7 +44,7 @@ export const NavLinks = ({ vertical = false, onNavigate }: NavLinksProps) => {
         <NavLink
           key={to}
           to={to}
-          end={to === '/'}
+          end={to === ROUTES.home}
           className={classes.link}
           onClick={onNavigate}
         >

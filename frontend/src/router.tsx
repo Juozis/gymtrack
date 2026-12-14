@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router';
 import { Layout } from '@/components/Layout';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
+import { ROUTES } from '@/constants/routes';
 import { HomePage } from '@/pages/HomePage';
 import { LoginPage } from '@/pages/LoginPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
@@ -12,14 +13,14 @@ export const router = createBrowserRouter([
   {
     element: <Layout />,
     children: [
-      { index: true, element: <HomePage /> },
-      { path: 'login', element: <LoginPage /> },
-      { path: 'register', element: <RegisterPage /> },
+      { path: ROUTES.home, element: <HomePage /> },
+      { path: ROUTES.login, element: <LoginPage /> },
+      { path: ROUTES.register, element: <RegisterPage /> },
       {
         element: <ProtectedRoute />,
         children: [
-          { path: 'workouts', element: <WorkoutsPage /> },
-          { path: 'progress', element: <ProgressPage /> },
+          { path: ROUTES.workouts, element: <WorkoutsPage /> },
+          { path: ROUTES.progress, element: <ProgressPage /> },
         ],
       },
       { path: '*', element: <NotFoundPage /> },

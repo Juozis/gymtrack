@@ -14,6 +14,7 @@ import { Link, Navigate } from 'react-router';
 import { getApiErrorMessage } from '@/api/errors';
 import { useAuth } from '@/auth/useAuth';
 import { AuthCard } from '@/components/AuthCard';
+import { ROUTES } from '@/constants/routes';
 import { setServerErrors } from '@/utils/form';
 
 interface RegisterFormValues {
@@ -41,7 +42,7 @@ export const RegisterPage = () => {
   });
 
   if (status === 'authenticated') {
-    return <Navigate to="/" replace />;
+    return <Navigate to={ROUTES.home} replace />;
   }
 
   const onSubmit = async (values: RegisterFormValues) => {
@@ -75,7 +76,7 @@ export const RegisterPage = () => {
       footer={
         <>
           Already have an account?{' '}
-          <Anchor component={Link} to="/login">
+          <Anchor component={Link} to={ROUTES.login}>
             Log in
           </Anchor>
         </>

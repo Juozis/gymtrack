@@ -2,6 +2,7 @@ import { Badge, Button, Flex, Text } from '@mantine/core';
 import { IconLogin, IconLogout, IconUserPlus } from '@tabler/icons-react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '@/auth/useAuth';
+import { ROUTES } from '@/constants/routes';
 
 interface UserSectionProps {
   vertical?: boolean;
@@ -17,7 +18,7 @@ export const UserSection = ({
 
   const handleLogout = () => {
     onNavigate?.();
-    navigate('/');
+    navigate(ROUTES.home);
     void logout();
   };
 
@@ -55,7 +56,7 @@ export const UserSection = ({
       >
         <Button
           component={Link}
-          to="/login"
+          to={ROUTES.login}
           variant="subtle"
           color="gray"
           leftSection={<IconLogin size={18} />}
@@ -65,7 +66,7 @@ export const UserSection = ({
         </Button>
         <Button
           component={Link}
-          to="/register"
+          to={ROUTES.register}
           leftSection={<IconUserPlus size={18} />}
           onClick={onNavigate}
         >

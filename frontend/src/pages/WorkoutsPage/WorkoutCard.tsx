@@ -3,6 +3,7 @@ import { IconPencil, IconTrash } from '@tabler/icons-react';
 import dayjs from 'dayjs';
 import { Link } from 'react-router';
 import type { Workout } from '@/api/types';
+import { ROUTES } from '@/constants/routes';
 import classes from './WorkoutCard.module.css';
 
 interface WorkoutCardProps {
@@ -23,7 +24,7 @@ export const WorkoutCard = ({
           <Title order={3} className={classes.title}>
             <Anchor
               component={Link}
-              to={`/workouts/${workout.id}`}
+              to={ROUTES.workout(workout.id)}
               inherit
               className={classes.link}
             >

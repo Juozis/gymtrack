@@ -2,6 +2,7 @@ import { Button, Group, Text, Title } from '@mantine/core';
 import { Link } from 'react-router';
 import hero from '@/assets/hero.webp';
 import { useAuth } from '@/auth/useAuth';
+import { ROUTES } from '@/constants/routes';
 import classes from './Hero.module.css';
 
 export const Hero = () => {
@@ -27,10 +28,15 @@ export const Hero = () => {
 
         {status === 'guest' && (
           <Group>
-            <Button component={Link} to="/register" size="md">
+            <Button component={Link} to={ROUTES.register} size="md">
               Create account
             </Button>
-            <Button component={Link} to="/login" size="md" variant="default">
+            <Button
+              component={Link}
+              to={ROUTES.login}
+              size="md"
+              variant="default"
+            >
               Log in
             </Button>
           </Group>
@@ -38,10 +44,15 @@ export const Hero = () => {
 
         {status === 'authenticated' && (
           <Group>
-            <Button component={Link} to="/workouts" size="md">
+            <Button component={Link} to={ROUTES.workouts} size="md">
               My workouts
             </Button>
-            <Button component={Link} to="/progress" size="md" variant="default">
+            <Button
+              component={Link}
+              to={ROUTES.progress}
+              size="md"
+              variant="default"
+            >
               Progress
             </Button>
           </Group>
