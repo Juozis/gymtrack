@@ -1,6 +1,6 @@
 import { Badge, Button, Flex, Text } from '@mantine/core';
 import { IconLogin, IconLogout, IconUserPlus } from '@tabler/icons-react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { useAuth } from '@/auth/useAuth';
 
 interface UserSectionProps {
@@ -13,9 +13,11 @@ export const UserSection = ({
   onNavigate,
 }: UserSectionProps) => {
   const { user, status, logout } = useAuth();
+  const navigate = useNavigate();
 
   const handleLogout = () => {
     onNavigate?.();
+    navigate('/');
     void logout();
   };
 
