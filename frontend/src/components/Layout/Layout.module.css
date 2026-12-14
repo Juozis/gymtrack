@@ -4,56 +4,8 @@
   min-height: 100dvh;
 }
 
-.header {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background-color: var(--mantine-color-dark-8);
-  border-bottom: rem(1px) solid var(--mantine-color-default-border);
-}
-
-.headerInner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--mantine-spacing-md);
-  height: rem(64px);
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: var(--mantine-spacing-xl);
-}
-
-.burger {
-  display: none;
-}
-
-.drawerUser {
-  margin-top: var(--mantine-spacing-lg);
-  padding-top: var(--mantine-spacing-lg);
-  border-top: rem(1px) solid var(--mantine-color-default-border);
-}
-
 .main {
   flex: 1;
   width: 100%;
   padding-block: var(--mantine-spacing-xl);
-}
-
-.footer {
-  padding-block: var(--mantine-spacing-lg);
-  background-color: var(--mantine-color-dark-9);
-  border-top: rem(1px) solid var(--mantine-color-default-border);
-}
-
-@mixin smaller-than $mantine-breakpoint-md {
-  .desktopOnly {
-    display: none;
-  }
-
-  .burger {
-    display: block;
-  }
 }
