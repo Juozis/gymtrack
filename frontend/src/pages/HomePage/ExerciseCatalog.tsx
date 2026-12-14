@@ -1,0 +1,108 @@
+import {
+  Alert,
+  Button,
+  Select,
+  SimpleGrid,
+  Skeleton,
+  Text,
+  Title,
+} from '@mantine/core';
+import { IconAlertCircle } from '@tabler/icons-react';
+import { useSearchParams } from 'react-router';
+import { getApiErrorMessage } from '@/api/errors';
+import { MUSCLE_GROUPS, type MuscleGroup } from '@/api/types';
+import { useExercises } from '@/hooks/useExercises';
+import { ExerciseCard } from './ExerciseCard';
+import classes from './ExerciseCatalog.module.css';
+
+const GRID_COLUMNS = { base: 1, xs: 2, md: 3, lg: 4 };
+
+const parseMuscleGroup = (value: string | null): MuscleGroup | undefined =>
+  MUSCLE_GROUPS.find((group) => group === value);
+
+export const ExerciseCatalog = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const muscleGroup = parseMuscleGroup(searchParams.get('muscleGroup'));
+  const {
+    data: exercises,
+    error,
+    isPending,
+    isError,
+    isPlaceholderData,
+    refetch,
+  } = useExercises(muscleGroup);
+
+  const handleMuscleGroupChange = (value: string | null) => {
+    setSearchParams(value ? { muscleGroup: value } : {}, { replace: true });
+  };
+
+  const renderContent = () => {
+    if (isPending) {
+      return (
+        <SimpleGrid cols={GRID_COLUMNS}>
+          {Array.from({ length: 8 }, (_, index) => (
+            <Skeleton key={index} height={140} />
+          ))}
+        </SimpleGrid>
+      );
+    }
+
+    if (isError) {
+      return (
+        <Alert
+          color="red"
+          icon={<IconAlertCircle />}
+          title="Could not load exercises"
+        >
+          <Text size="sm" mb="sm">
+            {getApiErrorMessage(error)}
+          </Text>
+          <Button size="xs" color="red" onClick={() => refetch()}>
+            Try again
+          </Button>
+        </Alert>
+      );
+    }
+
+    if (exercises.length === 0) {
+      return <Text c="dimmed">No exercises in this muscle group yet.</Text>;
+    }
+
+    return (
+      <SimpleGrid
+        cols={GRID_COLUMNS}
+        className={classes.grid}
+        data-stale={isPlaceholderData || undefined}
+      >
+        {exercises.map((exercise) => (
+          <ExerciseCard key={exercise.id} exercise={exercise} />
+        ))}
+      </SimpleGrid>
+    );
+  };
+
+  return (
+    <section aria-labelledby="exercises-title">
+      <div className={classes.header}>
+        <Title order={2} id="exercises-title">
+          Exercises
+        </Title>
+        <Select
+          label="Muscle group"
+          placeholder="All"
+          data={[...MUSCLE_GROUPS]}
+          value={muscleGroup ?? null}
+          onChange={handleMuscleGroupChange}
+          clearable
+          classNames={{
+            root: classes.filter,
+            label: classes.filterLabel,
+            wrapper: classes.filterInput,
+          }}
+        />
+      </div>
+
+      {renderContent()}
+    </section>
+  );
+};

@@ -4,12 +4,23 @@ import {
   IconTrendingUp,
 } from '@tabler/icons-react';
 import { NavLink } from 'react-router';
+import { useAuth } from '@/auth/useAuth';
 import classes from './NavLinks.module.css';
 
 const NAV_LINKS = [
-  { to: '/', label: 'Home', icon: IconHome },
-  { to: '/workouts', label: 'My workouts', icon: IconClipboardList },
-  { to: '/progress', label: 'Progress', icon: IconTrendingUp },
+  { to: '/', label: 'Home', icon: IconHome, requiresAuth: false },
+  {
+    to: '/workouts',
+    label: 'My workouts',
+    icon: IconClipboardList,
+    requiresAuth: true,
+  },
+  {
+    to: '/progress',
+    label: 'Progress',
+    icon: IconTrendingUp,
+    requiresAuth: true,
+  },
 ];
 
 interface NavLinksProps {
@@ -18,12 +29,17 @@ interface NavLinksProps {
 }
 
 export const NavLinks = ({ vertical = false, onNavigate }: NavLinksProps) => {
+  const { status } = useAuth();
+  const links = NAV_LINKS.filter(
+    (link) => !link.requiresAuth || status === 'authenticated',
+  );
+
   return (
     <nav
       className={vertical ? classes.vertical : classes.horizontal}
       aria-label="Main"
     >
-      {NAV_LINKS.map(({ to, label, icon: Icon }) => (
+      {links.map(({ to, label, icon: Icon }) => (
         <NavLink
           key={to}
           to={to}

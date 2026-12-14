@@ -1,5 +1,11 @@
-import { Title } from '@mantine/core';
+import { ExerciseCatalog } from './ExerciseCatalog';
+import { Hero } from './Hero';
 
 export const HomePage = () => {
-  return <Title>GymTrack</Title>;
+  return (
+    <>
+      <Hero />
+      <ExerciseCatalog />
+    </>
+  );
 };
