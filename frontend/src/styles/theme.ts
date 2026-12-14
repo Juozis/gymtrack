@@ -11,14 +11,14 @@ import {
 const yellow: MantineColorsTuple = [
   '#fefce8',
   '#fef9c3',
+  '#fef3a1',
   '#fef08a',
+  '#fde96c',
   '#fde047',
+  '#fcd93a',
+  '#fbd327',
   '#facc15',
   '#eab308',
-  '#ca8a04',
-  '#a16207',
-  '#854d0e',
-  '#713f12',
 ];
 
 const dark: MantineColorsTuple = [
@@ -37,7 +37,7 @@ const dark: MantineColorsTuple = [
 export const theme = createTheme({
   colors: { yellow, dark },
   primaryColor: 'yellow',
-  primaryShade: 4,
+  primaryShade: 8,
   autoContrast: true,
   cursorType: 'pointer',
   defaultRadius: 'xs',

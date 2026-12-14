@@ -1,4 +1,4 @@
-.card {
+﻿.card {
   height: 100%;
   text-align: center;
 }
@@ -23,5 +23,5 @@
 
 .delete,
 .delete:hover {
-  color: var(--mantine-color-red-6);
+  color: var(--mantine-color-red-filled);
 }
