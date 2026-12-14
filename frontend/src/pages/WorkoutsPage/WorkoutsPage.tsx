@@ -1,5 +1,4 @@
 import {
-  Alert,
   Button,
   Group,
   Pagination,
@@ -9,10 +8,10 @@ import {
   Title,
 } from '@mantine/core';
 import { DatePickerInput } from '@mantine/dates';
-import { IconAlertCircle, IconPlus } from '@tabler/icons-react';
+import { IconPlus } from '@tabler/icons-react';
 import { useSearchParams } from 'react-router';
-import { getApiErrorMessage } from '@/api/errors';
 import type { Workout } from '@/api/types';
+import { QueryError } from '@/components/QueryError';
 import { useWorkouts } from '@/hooks/useWorkouts';
 import { DATE_FORMAT } from '@/utils/date';
 import { WorkoutCard } from './WorkoutCard';
@@ -72,18 +71,11 @@ export const WorkoutsPage = () => {
 
     if (isError) {
       return (
-        <Alert
-          color="red"
-          icon={<IconAlertCircle />}
+        <QueryError
           title="Could not load workouts"
-        >
-          <Text size="sm" mb="sm">
-            {getApiErrorMessage(error)}
-          </Text>
-          <Button size="xs" color="red" onClick={() => refetch()}>
-            Try again
-          </Button>
-        </Alert>
+          error={error}
+          onRetry={() => refetch()}
+        />
       );
     }
 

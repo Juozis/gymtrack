@@ -1,5 +1,4 @@
 import {
-  Alert,
   Button,
   Group,
   Select,
@@ -9,12 +8,12 @@ import {
   Title,
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { IconAlertCircle, IconPlus } from '@tabler/icons-react';
+import { IconPlus } from '@tabler/icons-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { getApiErrorMessage } from '@/api/errors';
 import { type Exercise, MUSCLE_GROUPS, type MuscleGroup } from '@/api/types';
 import { useAuth } from '@/auth/useAuth';
+import { QueryError } from '@/components/QueryError';
 import { useExercises } from '@/hooks/useExercises';
 import { DeleteExerciseModal } from './DeleteExerciseModal';
 import { ExerciseCard } from './ExerciseCard';
@@ -78,18 +77,11 @@ export const ExerciseCatalog = () => {
 
     if (isError) {
       return (
-        <Alert
-          color="red"
-          icon={<IconAlertCircle />}
+        <QueryError
           title="Could not load exercises"
-        >
-          <Text size="sm" mb="sm">
-            {getApiErrorMessage(error)}
-          </Text>
-          <Button size="xs" color="red" onClick={() => refetch()}>
-            Try again
-          </Button>
-        </Alert>
+          error={error}
+          onRetry={() => refetch()}
+        />
       );
     }
 
