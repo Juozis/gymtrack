@@ -8,7 +8,7 @@ public static class DbSeeder
 {
     public static void Seed(DbContext context)
     {
-        if (context.Set<Exercise>().Any())
+        if (context.Set<Exercise>().Any() || context.Set<User>().Any())
             return;
 
         var bench = new Exercise { Name = "Bench Press", Description = "Barbell press lying on a flat bench.", MuscleGroup = MuscleGroup.Chest };
@@ -100,6 +100,108 @@ public static class DbSeeder
                 [
                     Entry(1, bench, null, (65m, 10), (70m, 8), (75m, 5)),
                     Entry(2, tricepsPushdown, null, (27.5m, 12), (30m, 10))
+                ]
+            },
+            new Workout
+            {
+                User = jonas,
+                Date = new DateOnly(2026, 11, 20), DurationMinutes = 60, Title = "Chest & Shoulders",
+                WorkoutExercises =
+                [
+                    Entry(1, bench, null, (65m, 10), (72.5m, 8), (75m, 6)),
+                    Entry(2, overheadPress, null, (40m, 8), (42.5m, 6)),
+                    Entry(3, lateralRaise, null, (8m, 15), (8m, 12))
+                ]
+            },
+            new Workout
+            {
+                User = jonas,
+                Date = new DateOnly(2026, 11, 24), DurationMinutes = 65, Title = "Legs",
+                WorkoutExercises =
+                [
+                    Entry(1, squat, null, (90m, 8), (100m, 6), (107.5m, 4)),
+                    Entry(2, legPress, null, (190m, 10), (200m, 8))
+                ]
+            },
+            new Workout
+            {
+                User = jonas,
+                Date = new DateOnly(2026, 11, 27), DurationMinutes = 70, Title = "Back & Biceps",
+                Description = "First deadlift session in a while.",
+                WorkoutExercises =
+                [
+                    Entry(1, deadlift, null, (110m, 5), (120m, 5), (130m, 3)),
+                    Entry(2, pullUp, "Bodyweight.", (0m, 8), (0m, 7), (0m, 6)),
+                    Entry(3, bicepsCurl, null, (27.5m, 10), (27.5m, 8))
+                ]
+            },
+            new Workout
+            {
+                User = ieva,
+                Date = new DateOnly(2026, 12, 2), DurationMinutes = 60, Title = "Back & Biceps",
+                WorkoutExercises =
+                [
+                    Entry(1, deadlift, null, (105m, 5), (115m, 5), (125m, 3)),
+                    Entry(2, pullUp, "Bodyweight.", (0m, 11), (0m, 9), (0m, 8)),
+                    Entry(3, bicepsCurl, null, (32.5m, 10), (32.5m, 8))
+                ]
+            },
+            new Workout
+            {
+                User = jonas,
+                Date = new DateOnly(2026, 12, 4), DurationMinutes = 60, Title = "Chest & Triceps",
+                Description = "Hit 80 kg on bench.",
+                WorkoutExercises =
+                [
+                    Entry(1, bench, null, (70m, 8), (75m, 6), (80m, 4)),
+                    Entry(2, inclineDumbbell, null, (25m, 10), (25m, 8)),
+                    Entry(3, tricepsPushdown, null, (30m, 12), (32.5m, 10))
+                ]
+            },
+            new Workout
+            {
+                User = jonas,
+                Date = new DateOnly(2026, 12, 8), DurationMinutes = 75, Title = "Legs & Core",
+                WorkoutExercises =
+                [
+                    Entry(1, squat, null, (95m, 8), (105m, 5), (112.5m, 3)),
+                    Entry(2, legPress, null, (200m, 10), (210m, 8)),
+                    Entry(3, legRaise, null, (0m, 15), (0m, 15))
+                ]
+            },
+            new Workout
+            {
+                User = jonas,
+                Date = new DateOnly(2026, 12, 11), DurationMinutes = 55, Title = "Chest & Shoulders",
+                Description = "Bench feels strong, new top set.",
+                WorkoutExercises =
+                [
+                    Entry(1, bench, null, (72.5m, 8), (77.5m, 6), (82.5m, 3)),
+                    Entry(2, overheadPress, null, (42.5m, 8), (45m, 6)),
+                    Entry(3, lateralRaise, "Slow negatives.", (10m, 12), (10m, 12))
+                ]
+            },
+            new Workout
+            {
+                User = jonas,
+                Date = new DateOnly(2026, 12, 13), DurationMinutes = 65, Title = "Back & Biceps",
+                WorkoutExercises =
+                [
+                    Entry(1, deadlift, null, (115m, 5), (125m, 5), (135m, 3)),
+                    Entry(2, pullUp, "Bodyweight.", (0m, 9), (0m, 8), (0m, 7)),
+                    Entry(3, bicepsCurl, null, (30m, 10), (30m, 8))
+                ]
+            },
+            new Workout
+            {
+                User = jonas,
+                Date = new DateOnly(2026, 12, 15), DurationMinutes = 70, Title = "Legs & Core",
+                Description = "Squat moving well, 115 kg for a triple.",
+                WorkoutExercises =
+                [
+                    Entry(1, squat, null, (100m, 8), (110m, 5), (115m, 3)),
+                    Entry(2, legPress, null, (210m, 10), (220m, 8)),
+                    Entry(3, legRaise, null, (0m, 15), (0m, 15))
                 ]
             });
 
