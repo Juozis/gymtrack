@@ -30,3 +30,8 @@ export const getValidationErrors = (
 
 export const isNotFoundError = (error: unknown) =>
   isAxiosError(error) && error.response?.status === 404;
+
+export const isClientError = (error: unknown) => {
+  const status = isAxiosError(error) ? error.response?.status : undefined;
+  return status !== undefined && status >= 400 && status < 500;
+};
