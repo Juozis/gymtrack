@@ -4,6 +4,7 @@ import {
   Button,
   createTheme,
   type CSSVariablesResolver,
+  Input,
   type MantineColorsTuple,
   Text,
   ThemeIcon,
@@ -58,6 +59,7 @@ export const theme = createTheme({
     DatePickerInput: DatePickerInput.extend({
       classNames: { input: classes.pickerInput },
     }),
+    Input: Input.extend({ classNames: { input: classes.input } }),
     Text: Text.extend({ styles: { root: { overflowWrap: 'anywhere' } } }),
     ThemeIcon: ThemeIcon.extend({ defaultProps: { variant: 'filled' } }),
     Title: Title.extend({
