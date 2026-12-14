@@ -27,3 +27,6 @@ export const getValidationErrors = (
 
   return error.response?.data?.errors ?? null;
 };
+
+export const isNotFoundError = (error: unknown) =>
+  isAxiosError(error) && error.response?.status === 404;

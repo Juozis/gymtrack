@@ -8,10 +8,6 @@
   }
 }
 
-.title {
-  font-size: var(--mantine-h4-font-size);
-}
-
 .link {
   color: inherit;
 

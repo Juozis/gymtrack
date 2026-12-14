@@ -17,7 +17,7 @@ export const ExerciseCard = ({
 }: ExerciseCardProps) => {
   return (
     <Card component="article" withBorder padding="lg" className={classes.card}>
-      <Title order={3} className={classes.name}>
+      <Title order={3} className={shared.cardTitle}>
         {exercise.name}
       </Title>
       <Text className={shared.accentLabel}>{exercise.muscleGroup}</Text>

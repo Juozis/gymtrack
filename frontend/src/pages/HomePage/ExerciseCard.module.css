@@ -1,10 +1,6 @@
-﻿.card {
+.card {
   height: 100%;
   text-align: center;
-}
-
-.name {
-  font-size: var(--mantine-h4-font-size);
 }
 
 .actions {

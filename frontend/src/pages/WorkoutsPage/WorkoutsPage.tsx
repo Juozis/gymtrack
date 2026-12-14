@@ -13,13 +13,13 @@ import { IconPlus } from '@tabler/icons-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import type { Workout } from '@/api/types';
+import { DeleteWorkoutModal } from '@/components/DeleteWorkoutModal';
 import { QueryError } from '@/components/QueryError';
+import { WorkoutFormModal } from '@/components/WorkoutFormModal';
 import { useWorkouts } from '@/hooks/useWorkouts';
 import shared from '@/styles/shared.module.css';
 import { DATE_FORMAT } from '@/utils/date';
-import { DeleteWorkoutModal } from './DeleteWorkoutModal';
 import { WorkoutCard } from './WorkoutCard';
-import { WorkoutFormModal } from './WorkoutFormModal';
 
 const PAGE_SIZE = 10;
 

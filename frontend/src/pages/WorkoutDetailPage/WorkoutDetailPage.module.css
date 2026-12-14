@@ -1,0 +1,12 @@
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: rem(4px);
+  margin-bottom: var(--mantine-spacing-md);
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.exercises {
+  margin-top: var(--mantine-spacing-xl);
+}

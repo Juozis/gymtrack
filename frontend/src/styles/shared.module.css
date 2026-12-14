@@ -30,6 +30,10 @@
   }
 }
 
+.cardTitle {
+  font-size: var(--mantine-h4-font-size);
+}
+
 .accentLabel {
   margin-top: rem(4px);
   color: var(--mantine-primary-color-filled);

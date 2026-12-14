@@ -7,6 +7,7 @@ import { LoginPage } from '@/pages/LoginPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { ProgressPage } from '@/pages/ProgressPage';
 import { RegisterPage } from '@/pages/RegisterPage';
+import { WorkoutDetailPage } from '@/pages/WorkoutDetailPage';
 import { WorkoutsPage } from '@/pages/WorkoutsPage';
 
 export const router = createBrowserRouter([
@@ -20,6 +21,7 @@ export const router = createBrowserRouter([
         element: <ProtectedRoute />,
         children: [
           { path: ROUTES.workouts, element: <WorkoutsPage /> },
+          { path: ROUTES.workoutPattern, element: <WorkoutDetailPage /> },
           { path: ROUTES.progress, element: <ProgressPage /> },
         ],
       },

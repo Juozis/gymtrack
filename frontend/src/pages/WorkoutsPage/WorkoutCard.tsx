@@ -22,7 +22,7 @@ export const WorkoutCard = ({
     <Card component="article" withBorder padding="lg" className={classes.card}>
       <Group justify="space-between" align="flex-start" wrap="nowrap">
         <div>
-          <Title order={3} className={classes.title}>
+          <Title order={3} className={shared.cardTitle}>
             <Anchor
               component={Link}
               to={ROUTES.workout(workout.id)}

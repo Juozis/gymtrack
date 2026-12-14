@@ -7,6 +7,7 @@ import {
 import {
   createWorkout,
   deleteWorkout,
+  getWorkout,
   getWorkouts,
   updateWorkout,
 } from '@/api/workouts';
@@ -17,6 +18,13 @@ export const useWorkouts = (query: WorkoutQuery) =>
     queryKey: ['workouts', query],
     queryFn: () => getWorkouts(query),
     placeholderData: keepPreviousData,
+  });
+
+export const useWorkout = (id: number) =>
+  useQuery({
+    queryKey: ['workouts', id],
+    queryFn: () => getWorkout(id),
+    enabled: Number.isInteger(id),
   });
 
 export const useCreateWorkout = () => {
@@ -45,6 +53,9 @@ export const useDeleteWorkout = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: deleteWorkout,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['workouts'] }),
+    onSuccess: (_, id) => {
+      queryClient.removeQueries({ queryKey: ['workouts', id] });
+      return queryClient.invalidateQueries({ queryKey: ['workouts'] });
+    },
   });
 };
