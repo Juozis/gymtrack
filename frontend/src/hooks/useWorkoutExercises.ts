@@ -1,5 +1,4 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getSets } from '@/api/sets';
 import type {
   CreateWorkoutExerciseRequest,
   UpdateWorkoutExerciseRequest,
@@ -19,12 +18,6 @@ export const useWorkoutExercises = (workoutId: number) =>
     queryKey: exercisesKey(workoutId),
     queryFn: () => getWorkoutExercises(workoutId),
     enabled: Number.isInteger(workoutId),
-  });
-
-export const useSets = (workoutId: number, workoutExerciseId: number) =>
-  useQuery({
-    queryKey: [...exercisesKey(workoutId), workoutExerciseId, 'sets'],
-    queryFn: () => getSets(workoutId, workoutExerciseId),
   });
 
 export const useCreateWorkoutExercise = (workoutId: number) => {
