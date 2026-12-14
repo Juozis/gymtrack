@@ -6,6 +6,16 @@
   text-transform: uppercase;
 }
 
+.date {
+  white-space: nowrap;
+}
+
+.dayMonth {
+  @mixin smaller-than $mantine-breakpoint-xs {
+    display: block;
+  }
+}
+
 .statValue {
   margin-top: rem(4px);
   font-family: var(--mantine-font-family-headings);

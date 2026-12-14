@@ -17,7 +17,12 @@ import { ROUTES } from '@/constants/routes';
 import { useExerciseOptions, useExerciseProgress } from '@/hooks/useExercises';
 import { useUpdateSearchParams } from '@/hooks/useUpdateSearchParams';
 import shared from '@/styles/shared.module.css';
-import { formatDate, formatShortDate, parseDateParam } from '@/utils/date';
+import {
+  formatDate,
+  formatShortDate,
+  formatYear,
+  parseDateParam,
+} from '@/utils/date';
 import classes from './ProgressPage.module.css';
 
 const parseExerciseId = (value: string | null) => {
@@ -135,9 +140,12 @@ export const ProgressPage = () => {
           <Table.Tbody className={shared.fadeInList}>
             {progress.entries.toReversed().map((entry) => (
               <Table.Tr key={entry.workoutId}>
-                <Table.Td>
+                <Table.Td className={classes.date}>
                   <Anchor component={Link} to={ROUTES.workout(entry.workoutId)}>
-                    {formatDate(entry.date)}
+                    <span className={classes.dayMonth}>
+                      {formatShortDate(entry.date)}
+                    </span>{' '}
+                    {formatYear(entry.date)}
                   </Anchor>
                 </Table.Td>
                 <Table.Td>{entry.maxWeightKg} kg</Table.Td>
