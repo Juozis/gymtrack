@@ -10,7 +10,6 @@ namespace GymTrack.Api.Controllers;
 [Authorize]
 [Route("api/workouts/{workoutId:int}/exercises/{workoutExerciseId:int}/sets")]
 [Produces("application/json")]
-[Consumes("application/json")]
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
 public class ExerciseSetsController(IExerciseSetService exerciseSetService) : ControllerBase
 {
@@ -34,6 +33,7 @@ public class ExerciseSetsController(IExerciseSetService exerciseSetService) : Co
     }
 
     [HttpPost]
+    [Consumes("application/json")]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -50,6 +50,7 @@ public class ExerciseSetsController(IExerciseSetService exerciseSetService) : Co
     }
 
     [HttpPut("{id:int}")]
+    [Consumes("application/json")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]

@@ -124,6 +124,9 @@ app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapStaticAssets();
 app.MapControllers();
+app.MapFallbackToFile("/", "index.html");
+app.MapFallbackToFile("{*path:nonfile:regex(^(?!api/))}", "index.html");
 
 app.Run();

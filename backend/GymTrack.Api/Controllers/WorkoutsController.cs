@@ -10,7 +10,6 @@ namespace GymTrack.Api.Controllers;
 [Authorize]
 [Route("api/workouts")]
 [Produces("application/json")]
-[Consumes("application/json")]
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
 public class WorkoutsController(IWorkoutService workoutService) : ControllerBase
 {
@@ -50,6 +49,7 @@ public class WorkoutsController(IWorkoutService workoutService) : ControllerBase
     }
 
     [HttpPost]
+    [Consumes("application/json")]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status415UnsupportedMediaType)]
@@ -62,6 +62,7 @@ public class WorkoutsController(IWorkoutService workoutService) : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [Consumes("application/json")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
