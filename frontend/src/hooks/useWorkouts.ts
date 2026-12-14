@@ -4,7 +4,12 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { createWorkout, getWorkouts, updateWorkout } from '@/api/workouts';
+import {
+  createWorkout,
+  deleteWorkout,
+  getWorkouts,
+  updateWorkout,
+} from '@/api/workouts';
 import type { UpdateWorkoutRequest, WorkoutQuery } from '@/api/types';
 
 export const useWorkouts = (query: WorkoutQuery) =>
@@ -32,6 +37,14 @@ export const useUpdateWorkout = () => {
       id: number;
       request: UpdateWorkoutRequest;
     }) => updateWorkout(id, request),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['workouts'] }),
+  });
+};
+
+export const useDeleteWorkout = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteWorkout,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['workouts'] }),
   });
 };

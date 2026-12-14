@@ -17,6 +17,7 @@ import { QueryError } from '@/components/QueryError';
 import { useWorkouts } from '@/hooks/useWorkouts';
 import shared from '@/styles/shared.module.css';
 import { DATE_FORMAT } from '@/utils/date';
+import { DeleteWorkoutModal } from './DeleteWorkoutModal';
 import { WorkoutCard } from './WorkoutCard';
 import { WorkoutFormModal } from './WorkoutFormModal';
 
@@ -47,6 +48,9 @@ export const WorkoutsPage = () => {
     useWorkouts({ from, to, page, pageSize: PAGE_SIZE });
   const [formOpened, { open: openForm, close: closeForm }] = useDisclosure();
   const [editingWorkout, setEditingWorkout] = useState<Workout | null>(null);
+  const [deleteOpened, { open: openDelete, close: closeDelete }] =
+    useDisclosure();
+  const [deletingWorkout, setDeletingWorkout] = useState<Workout | null>(null);
 
   const updateParams = (changes: Record<string, string | null>) => {
     setSearchParams(
@@ -75,7 +79,16 @@ export const WorkoutsPage = () => {
     openForm();
   };
 
-  const handleDelete = (_workout: Workout) => {};
+  const handleDelete = (workout: Workout) => {
+    setDeletingWorkout(workout);
+    openDelete();
+  };
+
+  const handleDeleted = () => {
+    if (page > 1 && data?.items.length === 1) {
+      updateParams({ page: page > 2 ? String(page - 1) : null });
+    }
+  };
 
   const renderContent = () => {
     if (isPending) {
@@ -180,6 +193,12 @@ export const WorkoutsPage = () => {
         opened={formOpened}
         onClose={closeForm}
         workout={editingWorkout}
+      />
+      <DeleteWorkoutModal
+        opened={deleteOpened}
+        onClose={closeDelete}
+        onDeleted={handleDeleted}
+        workout={deletingWorkout}
       />
     </section>
   );
