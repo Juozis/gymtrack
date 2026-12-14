@@ -7,30 +7,22 @@ import {
   Text,
   Title,
 } from '@mantine/core';
-import { DatePickerInput } from '@mantine/dates';
 import { useDisclosure } from '@mantine/hooks';
 import { IconPlus } from '@tabler/icons-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import type { Workout } from '@/api/types';
 import { DeleteWorkoutModal } from '@/components/DeleteWorkoutModal';
+import { DateRangeFilter } from '@/components/DateRangeFilter';
 import { QueryError } from '@/components/QueryError';
 import { WorkoutFormModal } from '@/components/WorkoutFormModal';
+import { useUpdateSearchParams } from '@/hooks/useUpdateSearchParams';
 import { useWorkouts } from '@/hooks/useWorkouts';
 import shared from '@/styles/shared.module.css';
-import { DATE_FORMAT } from '@/utils/date';
+import { parseDateParam } from '@/utils/date';
 import { WorkoutCard } from './WorkoutCard';
 
 const PAGE_SIZE = 10;
-
-const FILTER_CLASS_NAMES = {
-  root: shared.filter,
-  label: shared.filterLabel,
-  wrapper: shared.filterInput,
-};
-
-const parseDate = (value: string | null) =>
-  value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : undefined;
 
 const parsePage = (value: string | null) => {
   const page = Number(value);
@@ -38,9 +30,9 @@ const parsePage = (value: string | null) => {
 };
 
 export const WorkoutsPage = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const from = parseDate(searchParams.get('from'));
-  const to = parseDate(searchParams.get('to'));
+  const [searchParams] = useSearchParams();
+  const from = parseDateParam(searchParams.get('from'));
+  const to = parseDateParam(searchParams.get('to'));
   const page = parsePage(searchParams.get('page'));
   const hasFilter = Boolean(from || to);
 
@@ -52,22 +44,7 @@ export const WorkoutsPage = () => {
     useDisclosure();
   const [deletingWorkout, setDeletingWorkout] = useState<Workout | null>(null);
 
-  const updateParams = (changes: Record<string, string | null>) => {
-    setSearchParams(
-      (previous) => {
-        const next = new URLSearchParams(previous);
-        for (const [key, value] of Object.entries(changes)) {
-          if (value) {
-            next.set(key, value);
-          } else {
-            next.delete(key);
-          }
-        }
-        return next;
-      },
-      { replace: true },
-    );
-  };
+  const updateParams = useUpdateSearchParams();
 
   const handleCreate = () => {
     setEditingWorkout(null);
@@ -160,25 +137,11 @@ export const WorkoutsPage = () => {
 
       <div className={shared.toolbar}>
         <Group gap="md">
-          <DatePickerInput
-            label="From"
-            placeholder="Any date"
-            valueFormat={DATE_FORMAT}
-            value={from ?? null}
-            maxDate={to}
-            onChange={(value) => updateParams({ from: value, page: null })}
-            clearable
-            classNames={FILTER_CLASS_NAMES}
-          />
-          <DatePickerInput
-            label="To"
-            placeholder="Any date"
-            valueFormat={DATE_FORMAT}
-            value={to ?? null}
-            minDate={from}
-            onChange={(value) => updateParams({ to: value, page: null })}
-            clearable
-            classNames={FILTER_CLASS_NAMES}
+          <DateRangeFilter
+            from={from}
+            to={to}
+            onFromChange={(value) => updateParams({ from: value, page: null })}
+            onToChange={(value) => updateParams({ to: value, page: null })}
           />
         </Group>
 

@@ -11,7 +11,6 @@ import {
 import { DatePickerInput } from '@mantine/dates';
 import { notifications } from '@mantine/notifications';
 import { IconAlertCircle } from '@tabler/icons-react';
-import dayjs from 'dayjs';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
@@ -19,7 +18,7 @@ import { getApiErrorMessage } from '@/api/errors';
 import type { CreateWorkoutRequest, Workout } from '@/api/types';
 import { ROUTES } from '@/constants/routes';
 import { useCreateWorkout, useUpdateWorkout } from '@/hooks/useWorkouts';
-import { DATE_FORMAT } from '@/utils/date';
+import { DATE_FORMAT, today } from '@/utils/date';
 import { setServerErrors } from '@/utils/form';
 
 const DEFAULT_DURATION_MINUTES = 60;
@@ -56,7 +55,7 @@ const WorkoutForm = ({ workout, onDone }: WorkoutFormProps) => {
   } = useForm<WorkoutFormValues>({
     defaultValues: {
       title: workout?.title ?? '',
-      date: workout?.date ?? dayjs().format('YYYY-MM-DD'),
+      date: workout?.date ?? today(),
       durationMinutes: workout?.durationMinutes ?? DEFAULT_DURATION_MINUTES,
       description: workout?.description ?? '',
     },

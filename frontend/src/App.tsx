@@ -5,7 +5,7 @@ import { RouterProvider } from 'react-router';
 import { isClientError } from '@/api/errors';
 import { AuthProvider } from '@/auth/AuthProvider';
 import { router } from '@/router';
-import { theme } from '@/styles/theme';
+import { cssVariablesResolver, theme } from '@/styles/theme';
 
 const MAX_RETRIES = 3;
 
@@ -20,7 +20,11 @@ const queryClient = new QueryClient({
 
 export const App = () => {
   return (
-    <MantineProvider theme={theme} forceColorScheme="dark">
+    <MantineProvider
+      theme={theme}
+      cssVariablesResolver={cssVariablesResolver}
+      forceColorScheme="dark"
+    >
       <Notifications />
       <QueryClientProvider client={queryClient}>
         <AuthProvider>

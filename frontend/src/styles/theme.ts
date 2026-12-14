@@ -3,10 +3,13 @@ import {
   Badge,
   Button,
   createTheme,
+  type CSSVariablesResolver,
   type MantineColorsTuple,
   ThemeIcon,
   Title,
 } from '@mantine/core';
+import { DatePickerInput } from '@mantine/dates';
+import classes from './theme.module.css';
 
 const yellow: MantineColorsTuple = [
   '#fefce8',
@@ -51,9 +54,18 @@ export const theme = createTheme({
     ActionIcon: ActionIcon.extend({ defaultProps: { variant: 'filled' } }),
     Badge: Badge.extend({ defaultProps: { variant: 'filled' } }),
     Button: Button.extend({ defaultProps: { variant: 'filled' } }),
+    DatePickerInput: DatePickerInput.extend({
+      classNames: { input: classes.pickerInput },
+    }),
     ThemeIcon: ThemeIcon.extend({ defaultProps: { variant: 'filled' } }),
     Title: Title.extend({
       styles: { root: { textTransform: 'uppercase', letterSpacing: '0.02em' } },
     }),
   },
+});
+
+export const cssVariablesResolver: CSSVariablesResolver = () => ({
+  variables: {},
+  light: {},
+  dark: { '--mantine-color-anchor': 'var(--mantine-primary-color-filled)' },
 });

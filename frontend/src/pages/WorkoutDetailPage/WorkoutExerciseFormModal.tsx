@@ -13,8 +13,8 @@ import { IconAlertCircle } from '@tabler/icons-react';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { getApiErrorMessage } from '@/api/errors';
-import { MUSCLE_GROUPS, type WorkoutExercise } from '@/api/types';
-import { useExercises } from '@/hooks/useExercises';
+import type { WorkoutExercise } from '@/api/types';
+import { useExerciseOptions } from '@/hooks/useExercises';
 import {
   useCreateWorkoutExercise,
   useUpdateWorkoutExercise,
@@ -47,7 +47,8 @@ const WorkoutExerciseForm = ({
   nextNumber,
   onDone,
 }: WorkoutExerciseFormProps) => {
-  const { data: exercises = [], isPending: exercisesLoading } = useExercises();
+  const { options: exerciseOptions, isPending: exercisesLoading } =
+    useExerciseOptions();
   const createMutation = useCreateWorkoutExercise(workoutId);
   const updateMutation = useUpdateWorkoutExercise(workoutId);
   const [formError, setFormError] = useState<string | null>(null);
@@ -63,16 +64,6 @@ const WorkoutExerciseForm = ({
       notes: workoutExercise?.notes ?? '',
     },
   });
-
-  const exerciseOptions = MUSCLE_GROUPS.map((group) => ({
-    group,
-    items: exercises
-      .filter((exercise) => exercise.muscleGroup === group)
-      .map((exercise) => ({
-        value: String(exercise.id),
-        label: exercise.name,
-      })),
-  })).filter((group) => group.items.length > 0);
 
   const onSubmit = async (values: WorkoutExerciseFormValues) => {
     setFormError(null);

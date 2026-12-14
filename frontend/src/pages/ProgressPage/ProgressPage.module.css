@@ -1,0 +1,19 @@
+.exerciseInput {
+  width: rem(240px);
+}
+
+.statLabel {
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.statValue {
+  margin-top: rem(4px);
+  font-family: var(--mantine-font-family-headings);
+  font-size: var(--mantine-h2-font-size);
+  font-weight: 700;
+  line-height: 1.1;
+}
