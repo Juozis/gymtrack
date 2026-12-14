@@ -1,4 +1,14 @@
-import { Box, Card, Skeleton, Table, Text, Title } from '@mantine/core';
+import {
+  ActionIcon,
+  Box,
+  Card,
+  Group,
+  Skeleton,
+  Table,
+  Text,
+  Title,
+} from '@mantine/core';
+import { IconPencil, IconTrash } from '@tabler/icons-react';
 import type { WorkoutExercise } from '@/api/types';
 import { QueryError } from '@/components/QueryError';
 import { useSets } from '@/hooks/useWorkoutExercises';
@@ -6,10 +16,16 @@ import shared from '@/styles/shared.module.css';
 
 interface WorkoutExerciseCardProps {
   workoutExercise: WorkoutExercise;
+  position: number;
+  onEdit: (workoutExercise: WorkoutExercise) => void;
+  onDelete: (workoutExercise: WorkoutExercise) => void;
 }
 
 export const WorkoutExerciseCard = ({
   workoutExercise,
+  position,
+  onEdit,
+  onDelete,
 }: WorkoutExerciseCardProps) => {
   const {
     data: sets,
@@ -66,14 +82,37 @@ export const WorkoutExerciseCard = ({
 
   return (
     <Card component="article" withBorder padding="lg">
-      <Title order={3} className={shared.cardTitle}>
-        {workoutExercise.exerciseNumber}. {workoutExercise.exerciseName}
-      </Title>
-      {workoutExercise.notes && (
-        <Text size="sm" c="dimmed" mt={4}>
-          {workoutExercise.notes}
-        </Text>
-      )}
+      <Group justify="space-between" align="flex-start" wrap="nowrap">
+        <div>
+          <Title order={3} className={shared.cardTitle}>
+            {position}. {workoutExercise.exerciseName}
+          </Title>
+          {workoutExercise.notes && (
+            <Text size="sm" c="dimmed" mt={4}>
+              {workoutExercise.notes}
+            </Text>
+          )}
+        </div>
+        <Group gap="xs" wrap="nowrap">
+          <ActionIcon
+            variant="default"
+            size="lg"
+            aria-label={`Edit ${workoutExercise.exerciseName}`}
+            onClick={() => onEdit(workoutExercise)}
+          >
+            <IconPencil size={18} aria-hidden />
+          </ActionIcon>
+          <ActionIcon
+            variant="default"
+            size="lg"
+            aria-label={`Remove ${workoutExercise.exerciseName}`}
+            onClick={() => onDelete(workoutExercise)}
+            className={shared.deleteIcon}
+          >
+            <IconTrash size={18} aria-hidden />
+          </ActionIcon>
+        </Group>
+      </Group>
       <Box mt="md">{renderSets()}</Box>
     </Card>
   );

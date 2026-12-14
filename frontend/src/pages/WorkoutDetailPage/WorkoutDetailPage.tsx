@@ -1,9 +1,9 @@
 import {
   Anchor,
+  Box,
   Button,
   Group,
   Skeleton,
-  Stack,
   Text,
   Title,
 } from '@mantine/core';
@@ -15,13 +15,12 @@ import { DeleteWorkoutModal } from '@/components/DeleteWorkoutModal';
 import { QueryError } from '@/components/QueryError';
 import { WorkoutFormModal } from '@/components/WorkoutFormModal';
 import { ROUTES } from '@/constants/routes';
-import { useWorkoutExercises } from '@/hooks/useWorkoutExercises';
 import { useWorkout } from '@/hooks/useWorkouts';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import shared from '@/styles/shared.module.css';
 import { formatDate } from '@/utils/date';
 import classes from './WorkoutDetailPage.module.css';
-import { WorkoutExerciseCard } from './WorkoutExerciseCard';
+import { WorkoutExerciseList } from './WorkoutExerciseList';
 
 export const WorkoutDetailPage = () => {
   const navigate = useNavigate();
@@ -33,7 +32,6 @@ export const WorkoutDetailPage = () => {
     isError,
     refetch,
   } = useWorkout(workoutId);
-  const exercisesQuery = useWorkoutExercises(workoutId);
   const [formOpened, { open: openForm, close: closeForm }] = useDisclosure();
   const [deleteOpened, { open: openDelete, close: closeDelete }] =
     useDisclosure();
@@ -41,37 +39,6 @@ export const WorkoutDetailPage = () => {
   if (!Number.isInteger(workoutId) || isNotFoundError(error)) {
     return <NotFoundPage />;
   }
-
-  const renderExercises = () => {
-    if (exercisesQuery.isPending) {
-      return <Skeleton height={160} />;
-    }
-
-    if (exercisesQuery.isError) {
-      return (
-        <QueryError
-          title="Could not load exercises"
-          error={exercisesQuery.error}
-          onRetry={() => exercisesQuery.refetch()}
-        />
-      );
-    }
-
-    if (exercisesQuery.data.length === 0) {
-      return <Text c="dimmed">No exercises in this workout yet.</Text>;
-    }
-
-    return (
-      <Stack>
-        {exercisesQuery.data.map((workoutExercise) => (
-          <WorkoutExerciseCard
-            key={workoutExercise.id}
-            workoutExercise={workoutExercise}
-          />
-        ))}
-      </Stack>
-    );
-  };
 
   const renderWorkout = () => {
     if (isPending) {
@@ -122,17 +89,9 @@ export const WorkoutDetailPage = () => {
           </Text>
         )}
 
-        <section
-          aria-labelledby="workout-exercises-title"
-          className={classes.exercises}
-        >
-          <div className={shared.toolbar}>
-            <Title order={2} id="workout-exercises-title">
-              Exercises
-            </Title>
-          </div>
-          {renderExercises()}
-        </section>
+        <Box mt="xl">
+          <WorkoutExerciseList workoutId={workout.id} />
+        </Box>
 
         <WorkoutFormModal
           opened={formOpened}
