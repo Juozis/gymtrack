@@ -1,6 +1,5 @@
-import { Group } from '@mantine/core';
 import { DatePickerInput } from '@mantine/dates';
-import { FILTER_CLASS_NAMES } from '@/styles/filterClassNames';
+import shared from '@/styles/shared.module.css';
 import { DATE_FORMAT } from '@/utils/date';
 
 interface DateRangeFilterProps {
@@ -17,7 +16,7 @@ export const DateRangeFilter = ({
   onToChange,
 }: DateRangeFilterProps) => {
   return (
-    <Group gap="md">
+    <div className={shared.filters}>
       <DatePickerInput
         label="From"
         placeholder="Any date"
@@ -26,7 +25,7 @@ export const DateRangeFilter = ({
         maxDate={to}
         onChange={onFromChange}
         clearable
-        classNames={FILTER_CLASS_NAMES}
+        w={160}
       />
       <DatePickerInput
         label="To"
@@ -36,8 +35,8 @@ export const DateRangeFilter = ({
         minDate={from}
         onChange={onToChange}
         clearable
-        classNames={FILTER_CLASS_NAMES}
+        w={160}
       />
-    </Group>
+    </div>
   );
 };

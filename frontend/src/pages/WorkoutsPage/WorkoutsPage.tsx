@@ -136,14 +136,12 @@ export const WorkoutsPage = () => {
       </Title>
 
       <div className={shared.toolbar}>
-        <Group gap="md">
-          <DateRangeFilter
-            from={from}
-            to={to}
-            onFromChange={(value) => updateParams({ from: value, page: null })}
-            onToChange={(value) => updateParams({ to: value, page: null })}
-          />
-        </Group>
+        <DateRangeFilter
+          from={from}
+          to={to}
+          onFromChange={(value) => updateParams({ from: value, page: null })}
+          onToChange={(value) => updateParams({ to: value, page: null })}
+        />
 
         <Button leftSection={<IconPlus size={18} />} onClick={handleCreate}>
           New workout

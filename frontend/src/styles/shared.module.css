@@ -1,25 +1,17 @@
 .toolbar {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: var(--mantine-spacing-md);
   margin-bottom: var(--mantine-spacing-lg);
 }
 
-.filter {
+.filters {
   display: flex;
-  align-items: center;
-  gap: var(--mantine-spacing-sm);
-}
-
-.filterLabel {
-  margin: 0;
-  white-space: nowrap;
-}
-
-.filterInput {
-  width: rem(160px);
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--mantine-spacing-md);
 }
 
 .stale {

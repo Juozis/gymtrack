@@ -1,6 +1,5 @@
 import {
   Button,
-  Group,
   Select,
   SimpleGrid,
   Skeleton,
@@ -113,7 +112,7 @@ export const ExerciseCatalog = () => {
         <Title order={2} id="exercises-title">
           Exercises
         </Title>
-        <Group gap="md">
+        <div className={shared.filters}>
           <Select
             label="Muscle group"
             placeholder="All"
@@ -121,18 +120,14 @@ export const ExerciseCatalog = () => {
             value={muscleGroup ?? null}
             onChange={handleMuscleGroupChange}
             clearable
-            classNames={{
-              root: shared.filter,
-              label: shared.filterLabel,
-              wrapper: shared.filterInput,
-            }}
+            w={160}
           />
           {isAdmin && (
             <Button leftSection={<IconPlus size={18} />} onClick={handleCreate}>
               New exercise
             </Button>
           )}
-        </Group>
+        </div>
       </div>
 
       {renderContent()}

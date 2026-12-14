@@ -1,7 +1,6 @@
 import {
   Anchor,
   Card,
-  Group,
   Select,
   SimpleGrid,
   Skeleton,
@@ -17,7 +16,6 @@ import { QueryError } from '@/components/QueryError';
 import { ROUTES } from '@/constants/routes';
 import { useExerciseOptions, useExerciseProgress } from '@/hooks/useExercises';
 import { useUpdateSearchParams } from '@/hooks/useUpdateSearchParams';
-import { FILTER_CLASS_NAMES } from '@/styles/filterClassNames';
 import shared from '@/styles/shared.module.css';
 import { formatDate, formatShortDate, parseDateParam } from '@/utils/date';
 import classes from './ProgressPage.module.css';
@@ -160,7 +158,7 @@ export const ProgressPage = () => {
       </Title>
 
       <div className={shared.toolbar}>
-        <Group gap="md">
+        <div className={shared.filters}>
           <Select
             label="Exercise"
             placeholder={optionsLoading ? 'Loading…' : 'Search exercises'}
@@ -169,10 +167,7 @@ export const ProgressPage = () => {
             nothingFoundMessage="No exercises found"
             value={exerciseId ? String(exerciseId) : null}
             onChange={(value) => updateParams({ exercise: value })}
-            classNames={{
-              ...FILTER_CLASS_NAMES,
-              wrapper: classes.exerciseInput,
-            }}
+            w={240}
           />
           <DateRangeFilter
             from={from}
@@ -180,7 +175,7 @@ export const ProgressPage = () => {
             onFromChange={(value) => updateParams({ from: value })}
             onToChange={(value) => updateParams({ to: value })}
           />
-        </Group>
+        </div>
       </div>
 
       {renderContent()}
