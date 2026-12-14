@@ -1,6 +1,11 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { getWorkouts } from '@/api/workouts';
-import type { WorkoutQuery } from '@/api/types';
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
+import { createWorkout, getWorkouts, updateWorkout } from '@/api/workouts';
+import type { UpdateWorkoutRequest, WorkoutQuery } from '@/api/types';
 
 export const useWorkouts = (query: WorkoutQuery) =>
   useQuery({
@@ -8,3 +13,25 @@ export const useWorkouts = (query: WorkoutQuery) =>
     queryFn: () => getWorkouts(query),
     placeholderData: keepPreviousData,
   });
+
+export const useCreateWorkout = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: createWorkout,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['workouts'] }),
+  });
+};
+
+export const useUpdateWorkout = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      request,
+    }: {
+      id: number;
+      request: UpdateWorkoutRequest;
+    }) => updateWorkout(id, request),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['workouts'] }),
+  });
+};

@@ -8,7 +8,9 @@ import {
   Title,
 } from '@mantine/core';
 import { DatePickerInput } from '@mantine/dates';
+import { useDisclosure } from '@mantine/hooks';
 import { IconPlus } from '@tabler/icons-react';
+import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import type { Workout } from '@/api/types';
 import { QueryError } from '@/components/QueryError';
@@ -16,6 +18,7 @@ import { useWorkouts } from '@/hooks/useWorkouts';
 import shared from '@/styles/shared.module.css';
 import { DATE_FORMAT } from '@/utils/date';
 import { WorkoutCard } from './WorkoutCard';
+import { WorkoutFormModal } from './WorkoutFormModal';
 
 const PAGE_SIZE = 10;
 
@@ -42,6 +45,8 @@ export const WorkoutsPage = () => {
 
   const { data, error, isPending, isError, isPlaceholderData, refetch } =
     useWorkouts({ from, to, page, pageSize: PAGE_SIZE });
+  const [formOpened, { open: openForm, close: closeForm }] = useDisclosure();
+  const [editingWorkout, setEditingWorkout] = useState<Workout | null>(null);
 
   const updateParams = (changes: Record<string, string | null>) => {
     setSearchParams(
@@ -60,8 +65,16 @@ export const WorkoutsPage = () => {
     );
   };
 
-  const handleCreate = () => {};
-  const handleEdit = (_workout: Workout) => {};
+  const handleCreate = () => {
+    setEditingWorkout(null);
+    openForm();
+  };
+
+  const handleEdit = (workout: Workout) => {
+    setEditingWorkout(workout);
+    openForm();
+  };
+
   const handleDelete = (_workout: Workout) => {};
 
   const renderContent = () => {
@@ -162,6 +175,12 @@ export const WorkoutsPage = () => {
       </div>
 
       {renderContent()}
+
+      <WorkoutFormModal
+        opened={formOpened}
+        onClose={closeForm}
+        workout={editingWorkout}
+      />
     </section>
   );
 };

@@ -13,7 +13,12 @@ import { IconAlertCircle } from '@tabler/icons-react';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { getApiErrorMessage } from '@/api/errors';
-import { type Exercise, MUSCLE_GROUPS, type MuscleGroup } from '@/api/types';
+import {
+  type CreateExerciseRequest,
+  type Exercise,
+  MUSCLE_GROUPS,
+  type MuscleGroup,
+} from '@/api/types';
 import { useCreateExercise, useUpdateExercise } from '@/hooks/useExercises';
 import { setServerErrors } from '@/utils/form';
 
@@ -54,7 +59,7 @@ const ExerciseForm = ({ exercise, onDone }: ExerciseFormProps) => {
 
   const onSubmit = async (values: ExerciseFormValues) => {
     setFormError(null);
-    const request = {
+    const request: CreateExerciseRequest = {
       name: values.name.trim(),
       muscleGroup: values.muscleGroup as MuscleGroup,
       description: values.description.trim() || null,
