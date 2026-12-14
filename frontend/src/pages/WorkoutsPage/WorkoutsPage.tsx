@@ -14,11 +14,11 @@ import { useSearchParams } from 'react-router';
 import { getApiErrorMessage } from '@/api/errors';
 import type { Workout } from '@/api/types';
 import { useWorkouts } from '@/hooks/useWorkouts';
+import { DATE_FORMAT } from '@/utils/date';
 import { WorkoutCard } from './WorkoutCard';
 import classes from './WorkoutsPage.module.css';
 
-const PAGE_SIZE = 1;
-const DATE_FORMAT = 'D MMM YYYY';
+const PAGE_SIZE = 10;
 
 const parseDate = (value: string | null) =>
   value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : undefined;

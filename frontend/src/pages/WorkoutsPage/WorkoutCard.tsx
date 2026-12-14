@@ -1,9 +1,9 @@
 import { ActionIcon, Anchor, Card, Group, Text, Title } from '@mantine/core';
 import { IconPencil, IconTrash } from '@tabler/icons-react';
-import dayjs from 'dayjs';
 import { Link } from 'react-router';
 import type { Workout } from '@/api/types';
 import { ROUTES } from '@/constants/routes';
+import { formatDate } from '@/utils/date';
 import classes from './WorkoutCard.module.css';
 
 interface WorkoutCardProps {
@@ -32,8 +32,7 @@ export const WorkoutCard = ({
             </Anchor>
           </Title>
           <Text className={classes.meta}>
-            {dayjs(workout.date).format('D MMM YYYY')} ·{' '}
-            {workout.durationMinutes} min
+            {formatDate(workout.date)} · {workout.durationMinutes} min
           </Text>
         </div>
 
