@@ -22,7 +22,7 @@
 }
 
 .title {
-  font-size: clamp(rem(32px), 4vw, rem(48px));
+  font-size: rem(34px);
   line-height: 1.05;
 }
 

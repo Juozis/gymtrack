@@ -15,3 +15,13 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
+
+.actions {
+  margin-top: auto;
+  padding-top: var(--mantine-spacing-md);
+}
+
+.delete,
+.delete:hover {
+  color: var(--mantine-color-red-6);
+}

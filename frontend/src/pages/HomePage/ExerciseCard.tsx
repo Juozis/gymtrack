@@ -1,12 +1,19 @@
-import { Card, Text, Title } from '@mantine/core';
+import { ActionIcon, Card, Group, Text, Title } from '@mantine/core';
+import { IconPencil, IconTrash } from '@tabler/icons-react';
 import type { Exercise } from '@/api/types';
 import classes from './ExerciseCard.module.css';
 
 interface ExerciseCardProps {
   exercise: Exercise;
+  onEdit?: (exercise: Exercise) => void;
+  onDelete?: (exercise: Exercise) => void;
 }
 
-export const ExerciseCard = ({ exercise }: ExerciseCardProps) => {
+export const ExerciseCard = ({
+  exercise,
+  onEdit,
+  onDelete,
+}: ExerciseCardProps) => {
   return (
     <Card component="article" withBorder padding="lg" className={classes.card}>
       <Title order={3} className={classes.name}>
@@ -17,6 +24,32 @@ export const ExerciseCard = ({ exercise }: ExerciseCardProps) => {
         <Text size="sm" c="dimmed" mt="xs">
           {exercise.description}
         </Text>
+      )}
+
+      {(onEdit || onDelete) && (
+        <Group justify="center" gap="xs" className={classes.actions}>
+          {onEdit && (
+            <ActionIcon
+              variant="default"
+              size="lg"
+              aria-label={`Edit ${exercise.name}`}
+              onClick={() => onEdit(exercise)}
+            >
+              <IconPencil size={18} aria-hidden />
+            </ActionIcon>
+          )}
+          {onDelete && (
+            <ActionIcon
+              variant="default"
+              size="lg"
+              aria-label={`Delete ${exercise.name}`}
+              onClick={() => onDelete(exercise)}
+              className={classes.delete}
+            >
+              <IconTrash size={18} aria-hidden />
+            </ActionIcon>
+          )}
+        </Group>
       )}
     </Card>
   );

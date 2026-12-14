@@ -1,16 +1,18 @@
 import {
   Alert,
   Button,
+  Group,
   Select,
   SimpleGrid,
   Skeleton,
   Text,
   Title,
 } from '@mantine/core';
-import { IconAlertCircle } from '@tabler/icons-react';
+import { IconAlertCircle, IconPlus } from '@tabler/icons-react';
 import { useSearchParams } from 'react-router';
 import { getApiErrorMessage } from '@/api/errors';
-import { MUSCLE_GROUPS, type MuscleGroup } from '@/api/types';
+import { type Exercise, MUSCLE_GROUPS, type MuscleGroup } from '@/api/types';
+import { useAuth } from '@/auth/useAuth';
 import { useExercises } from '@/hooks/useExercises';
 import { ExerciseCard } from './ExerciseCard';
 import classes from './ExerciseCatalog.module.css';
@@ -21,6 +23,7 @@ const parseMuscleGroup = (value: string | null): MuscleGroup | undefined =>
   MUSCLE_GROUPS.find((group) => group === value);
 
 export const ExerciseCatalog = () => {
+  const { isAdmin } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const muscleGroup = parseMuscleGroup(searchParams.get('muscleGroup'));
   const {
@@ -35,6 +38,10 @@ export const ExerciseCatalog = () => {
   const handleMuscleGroupChange = (value: string | null) => {
     setSearchParams(value ? { muscleGroup: value } : {}, { replace: true });
   };
+
+  const handleCreate = () => {};
+  const handleEdit = (_exercise: Exercise) => {};
+  const handleDelete = (_exercise: Exercise) => {};
 
   const renderContent = () => {
     if (isPending) {
@@ -75,7 +82,12 @@ export const ExerciseCatalog = () => {
         data-stale={isPlaceholderData || undefined}
       >
         {exercises.map((exercise) => (
-          <ExerciseCard key={exercise.id} exercise={exercise} />
+          <ExerciseCard
+            key={exercise.id}
+            exercise={exercise}
+            onEdit={isAdmin ? handleEdit : undefined}
+            onDelete={isAdmin ? handleDelete : undefined}
+          />
         ))}
       </SimpleGrid>
     );
@@ -87,19 +99,26 @@ export const ExerciseCatalog = () => {
         <Title order={2} id="exercises-title">
           Exercises
         </Title>
-        <Select
-          label="Muscle group"
-          placeholder="All"
-          data={[...MUSCLE_GROUPS]}
-          value={muscleGroup ?? null}
-          onChange={handleMuscleGroupChange}
-          clearable
-          classNames={{
-            root: classes.filter,
-            label: classes.filterLabel,
-            wrapper: classes.filterInput,
-          }}
-        />
+        <Group gap="md">
+          <Select
+            label="Muscle group"
+            placeholder="All"
+            data={[...MUSCLE_GROUPS]}
+            value={muscleGroup ?? null}
+            onChange={handleMuscleGroupChange}
+            clearable
+            classNames={{
+              root: classes.filter,
+              label: classes.filterLabel,
+              wrapper: classes.filterInput,
+            }}
+          />
+          {isAdmin && (
+            <Button leftSection={<IconPlus size={18} />} onClick={handleCreate}>
+              New exercise
+            </Button>
+          )}
+        </Group>
       </div>
 
       {renderContent()}
