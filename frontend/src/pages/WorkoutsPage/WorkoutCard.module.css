@@ -1,0 +1,50 @@
+.card {
+  position: relative;
+  transition: border-color 150ms ease;
+
+  &:hover,
+  &:has(.link:focus-visible) {
+    border-color: var(--mantine-primary-color-filled);
+  }
+}
+
+.title {
+  font-size: var(--mantine-h4-font-size);
+}
+
+.link {
+  color: inherit;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  &:hover {
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.meta {
+  margin-top: rem(4px);
+  color: var(--mantine-primary-color-filled);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.actions {
+  position: relative;
+  z-index: 1;
+}
+
+.delete,
+.delete:hover {
+  color: var(--mantine-color-red-filled);
+}
