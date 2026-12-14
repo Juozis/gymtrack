@@ -1,4 +1,4 @@
-.header {
+.toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -22,10 +22,24 @@
   width: rem(160px);
 }
 
-.grid {
+.stale {
   transition: opacity 150ms ease;
 
   &[data-stale] {
     opacity: 0.5;
   }
+}
+
+.accentLabel {
+  margin-top: rem(4px);
+  color: var(--mantine-primary-color-filled);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.deleteIcon,
+.deleteIcon:hover {
+  color: var(--mantine-color-red-filled);
 }

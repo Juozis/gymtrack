@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import type { Workout } from '@/api/types';
 import { ROUTES } from '@/constants/routes';
 import { formatDate } from '@/utils/date';
+import shared from '@/styles/shared.module.css';
 import classes from './WorkoutCard.module.css';
 
 interface WorkoutCardProps {
@@ -31,7 +32,7 @@ export const WorkoutCard = ({
               {workout.title}
             </Anchor>
           </Title>
-          <Text className={classes.meta}>
+          <Text className={shared.accentLabel}>
             {formatDate(workout.date)} · {workout.durationMinutes} min
           </Text>
         </div>
@@ -50,7 +51,7 @@ export const WorkoutCard = ({
             size="lg"
             aria-label={`Delete ${workout.title}`}
             onClick={() => onDelete(workout)}
-            className={classes.delete}
+            className={shared.deleteIcon}
           >
             <IconTrash size={18} aria-hidden />
           </ActionIcon>

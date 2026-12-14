@@ -7,21 +7,7 @@
   font-size: var(--mantine-h4-font-size);
 }
 
-.group {
-  margin-top: rem(4px);
-  color: var(--mantine-primary-color-filled);
-  font-size: var(--mantine-font-size-xs);
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
 .actions {
   margin-top: auto;
   padding-top: var(--mantine-spacing-md);
-}
-
-.delete,
-.delete:hover {
-  color: var(--mantine-color-red-filled);
 }

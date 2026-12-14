@@ -1,6 +1,7 @@
 import { ActionIcon, Card, Group, Text, Title } from '@mantine/core';
 import { IconPencil, IconTrash } from '@tabler/icons-react';
 import type { Exercise } from '@/api/types';
+import shared from '@/styles/shared.module.css';
 import classes from './ExerciseCard.module.css';
 
 interface ExerciseCardProps {
@@ -19,7 +20,7 @@ export const ExerciseCard = ({
       <Title order={3} className={classes.name}>
         {exercise.name}
       </Title>
-      <Text className={classes.group}>{exercise.muscleGroup}</Text>
+      <Text className={shared.accentLabel}>{exercise.muscleGroup}</Text>
       {exercise.description && (
         <Text size="sm" c="dimmed" mt="xs">
           {exercise.description}
@@ -44,7 +45,7 @@ export const ExerciseCard = ({
               size="lg"
               aria-label={`Delete ${exercise.name}`}
               onClick={() => onDelete(exercise)}
-              className={classes.delete}
+              className={shared.deleteIcon}
             >
               <IconTrash size={18} aria-hidden />
             </ActionIcon>

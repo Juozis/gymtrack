@@ -15,10 +15,10 @@ import { type Exercise, MUSCLE_GROUPS, type MuscleGroup } from '@/api/types';
 import { useAuth } from '@/auth/useAuth';
 import { QueryError } from '@/components/QueryError';
 import { useExercises } from '@/hooks/useExercises';
+import shared from '@/styles/shared.module.css';
 import { DeleteExerciseModal } from './DeleteExerciseModal';
 import { ExerciseCard } from './ExerciseCard';
 import { ExerciseFormModal } from './ExerciseFormModal';
-import classes from './ExerciseCatalog.module.css';
 
 const GRID_COLUMNS = { base: 1, xs: 2, md: 3, lg: 4 };
 
@@ -92,7 +92,7 @@ export const ExerciseCatalog = () => {
     return (
       <SimpleGrid
         cols={GRID_COLUMNS}
-        className={classes.grid}
+        className={shared.stale}
         data-stale={isPlaceholderData || undefined}
       >
         {exercises.map((exercise) => (
@@ -109,7 +109,7 @@ export const ExerciseCatalog = () => {
 
   return (
     <section aria-labelledby="exercises-title">
-      <div className={classes.header}>
+      <div className={shared.toolbar}>
         <Title order={2} id="exercises-title">
           Exercises
         </Title>
@@ -122,9 +122,9 @@ export const ExerciseCatalog = () => {
             onChange={handleMuscleGroupChange}
             clearable
             classNames={{
-              root: classes.filter,
-              label: classes.filterLabel,
-              wrapper: classes.filterInput,
+              root: shared.filter,
+              label: shared.filterLabel,
+              wrapper: shared.filterInput,
             }}
           />
           {isAdmin && (

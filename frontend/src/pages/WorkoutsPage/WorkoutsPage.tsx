@@ -13,11 +13,17 @@ import { useSearchParams } from 'react-router';
 import type { Workout } from '@/api/types';
 import { QueryError } from '@/components/QueryError';
 import { useWorkouts } from '@/hooks/useWorkouts';
+import shared from '@/styles/shared.module.css';
 import { DATE_FORMAT } from '@/utils/date';
 import { WorkoutCard } from './WorkoutCard';
-import classes from './WorkoutsPage.module.css';
 
 const PAGE_SIZE = 10;
+
+const FILTER_CLASS_NAMES = {
+  root: shared.filter,
+  label: shared.filterLabel,
+  wrapper: shared.filterInput,
+};
 
 const parseDate = (value: string | null) =>
   value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : undefined;
@@ -92,7 +98,7 @@ export const WorkoutsPage = () => {
     return (
       <>
         <Stack
-          className={classes.list}
+          className={shared.stale}
           data-stale={isPlaceholderData || undefined}
         >
           {data.items.map((workout) => (
@@ -126,7 +132,7 @@ export const WorkoutsPage = () => {
         My workouts
       </Title>
 
-      <div className={classes.toolbar}>
+      <div className={shared.toolbar}>
         <Group gap="md">
           <DatePickerInput
             label="From"
@@ -136,11 +142,7 @@ export const WorkoutsPage = () => {
             maxDate={to}
             onChange={(value) => updateParams({ from: value, page: null })}
             clearable
-            classNames={{
-              root: classes.filter,
-              label: classes.filterLabel,
-              wrapper: classes.filterInput,
-            }}
+            classNames={FILTER_CLASS_NAMES}
           />
           <DatePickerInput
             label="To"
@@ -150,11 +152,7 @@ export const WorkoutsPage = () => {
             minDate={from}
             onChange={(value) => updateParams({ to: value, page: null })}
             clearable
-            classNames={{
-              root: classes.filter,
-              label: classes.filterLabel,
-              wrapper: classes.filterInput,
-            }}
+            classNames={FILTER_CLASS_NAMES}
           />
         </Group>
 
