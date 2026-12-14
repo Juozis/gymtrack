@@ -22,6 +22,8 @@ import { useCreateWorkout, useUpdateWorkout } from '@/hooks/useWorkouts';
 import { DATE_FORMAT } from '@/utils/date';
 import { setServerErrors } from '@/utils/form';
 
+const DEFAULT_DURATION_MINUTES = 60;
+
 interface WorkoutFormModalProps {
   opened: boolean;
   onClose: () => void;
@@ -55,7 +57,7 @@ const WorkoutForm = ({ workout, onDone }: WorkoutFormProps) => {
     defaultValues: {
       title: workout?.title ?? '',
       date: workout?.date ?? dayjs().format('YYYY-MM-DD'),
-      durationMinutes: workout?.durationMinutes ?? '',
+      durationMinutes: workout?.durationMinutes ?? DEFAULT_DURATION_MINUTES,
       description: workout?.description ?? '',
     },
   });
@@ -149,6 +151,10 @@ const WorkoutForm = ({ workout, onDone }: WorkoutFormProps) => {
             render={({ field }) => (
               <NumberInput
                 label="Duration (min)"
+                inputWrapperOrder={['label', 'input', 'error', 'description']}
+                description={
+                  workout ? undefined : 'You can change it after the workout'
+                }
                 min={1}
                 max={600}
                 allowDecimal={false}
