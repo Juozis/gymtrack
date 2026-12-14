@@ -115,7 +115,7 @@ export const SetList = ({ workoutExercise }: SetListProps) => {
                     color="gray"
                     aria-label={`Delete set ${index + 1}`}
                     onClick={() => handleDelete(set, index + 1)}
-                    className={shared.deleteIcon}
+                    className={shared.danger}
                   >
                     <IconTrash size={16} aria-hidden />
                   </ActionIcon>

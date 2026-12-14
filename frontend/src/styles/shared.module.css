@@ -77,7 +77,7 @@
   text-transform: uppercase;
 }
 
-.deleteIcon,
-.deleteIcon:hover {
+.danger,
+.danger:hover {
   color: var(--mantine-color-red-filled);
 }

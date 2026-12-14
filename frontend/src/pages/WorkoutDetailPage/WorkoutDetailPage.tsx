@@ -77,7 +77,7 @@ export const WorkoutDetailPage = () => {
               variant="default"
               leftSection={<IconTrash size={18} />}
               onClick={openDelete}
-              className={shared.deleteIcon}
+              className={shared.danger}
             >
               Delete
             </Button>

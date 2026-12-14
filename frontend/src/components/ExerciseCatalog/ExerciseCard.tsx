@@ -45,7 +45,7 @@ export const ExerciseCard = ({
               size="lg"
               aria-label={`Delete ${exercise.name}`}
               onClick={() => onDelete(exercise)}
-              className={shared.deleteIcon}
+              className={shared.danger}
             >
               <IconTrash size={18} aria-hidden />
             </ActionIcon>
