@@ -5,6 +5,7 @@ import {
   createTheme,
   type CSSVariablesResolver,
   type MantineColorsTuple,
+  Text,
   ThemeIcon,
   Title,
 } from '@mantine/core';
@@ -57,9 +58,16 @@ export const theme = createTheme({
     DatePickerInput: DatePickerInput.extend({
       classNames: { input: classes.pickerInput },
     }),
+    Text: Text.extend({ styles: { root: { overflowWrap: 'anywhere' } } }),
     ThemeIcon: ThemeIcon.extend({ defaultProps: { variant: 'filled' } }),
     Title: Title.extend({
-      styles: { root: { textTransform: 'uppercase', letterSpacing: '0.02em' } },
+      styles: {
+        root: {
+          textTransform: 'uppercase',
+          letterSpacing: '0.02em',
+          overflowWrap: 'anywhere',
+        },
+      },
     }),
   },
 });
