@@ -11,10 +11,10 @@ import { useDisclosure } from '@mantine/hooks';
 import { IconPencil, IconPlus, IconTrash } from '@tabler/icons-react';
 import { useState } from 'react';
 import type { ExerciseSet, WorkoutExercise } from '@/api/types';
+import { ConfirmDeleteModal } from '@/components/ConfirmDeleteModal';
 import { QueryError } from '@/components/QueryError';
-import { useSets } from '@/hooks/useSets';
+import { useDeleteSet, useSets } from '@/hooks/useSets';
 import shared from '@/styles/shared.module.css';
-import { DeleteSetModal } from './DeleteSetModal';
 import { SetFormModal } from './SetFormModal';
 
 interface SetListProps {
@@ -36,6 +36,7 @@ export const SetList = ({ workoutExercise }: SetListProps) => {
   const [deleteOpened, { open: openDelete, close: closeDelete }] =
     useDisclosure();
   const [deleting, setDeleting] = useState<ExerciseSet | null>(null);
+  const deleteSet = useDeleteSet(workoutId, workoutExerciseId);
 
   const lastSet = sets?.at(-1) ?? null;
   const nextNumber = (lastSet?.setNumber ?? 0) + 1;
@@ -154,15 +155,18 @@ export const SetList = ({ workoutExercise }: SetListProps) => {
         previousSet={lastSet}
         nextNumber={nextNumber}
       />
-      <DeleteSetModal
+      <ConfirmDeleteModal
         opened={deleteOpened}
         onClose={closeDelete}
-        workoutId={workoutId}
-        workoutExerciseId={workoutExerciseId}
-        exerciseName={exerciseName}
-        set={deleting}
-        position={position}
-      />
+        mutation={deleteSet}
+        itemId={deleting?.id}
+        title="Delete set"
+        successTitle="Set deleted"
+        successMessage={`Set ${position} of ${exerciseName}`}
+      >
+        Delete set {position} of <strong>{exerciseName}</strong> (
+        {deleting?.weightKg} kg × {deleting?.reps})?
+      </ConfirmDeleteModal>
     </>
   );
 };

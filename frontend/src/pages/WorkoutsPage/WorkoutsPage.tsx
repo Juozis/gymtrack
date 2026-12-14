@@ -12,12 +12,12 @@ import { IconPlus } from '@tabler/icons-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import type { Workout } from '@/api/types';
-import { DeleteWorkoutModal } from '@/components/DeleteWorkoutModal';
+import { ConfirmDeleteModal } from '@/components/ConfirmDeleteModal';
 import { DateRangeFilter } from '@/components/DateRangeFilter';
 import { QueryError } from '@/components/QueryError';
 import { WorkoutFormModal } from '@/components/WorkoutFormModal';
 import { useUpdateSearchParams } from '@/hooks/useUpdateSearchParams';
-import { useWorkouts } from '@/hooks/useWorkouts';
+import { useDeleteWorkout, useWorkouts } from '@/hooks/useWorkouts';
 import shared from '@/styles/shared.module.css';
 import { parseDateParam } from '@/utils/date';
 import { WorkoutCard } from './WorkoutCard';
@@ -43,6 +43,7 @@ export const WorkoutsPage = () => {
   const [deleteOpened, { open: openDelete, close: closeDelete }] =
     useDisclosure();
   const [deletingWorkout, setDeletingWorkout] = useState<Workout | null>(null);
+  const deleteWorkout = useDeleteWorkout();
 
   const updateParams = useUpdateSearchParams();
 
@@ -155,12 +156,19 @@ export const WorkoutsPage = () => {
         onClose={closeForm}
         workout={editingWorkout}
       />
-      <DeleteWorkoutModal
+      <ConfirmDeleteModal
         opened={deleteOpened}
         onClose={closeDelete}
         onDeleted={handleDeleted}
-        workout={deletingWorkout}
-      />
+        mutation={deleteWorkout}
+        itemId={deletingWorkout?.id}
+        title="Delete workout"
+        successTitle="Workout deleted"
+        successMessage={deletingWorkout?.title ?? ''}
+      >
+        Delete <strong>{deletingWorkout?.title}</strong>? Its exercises and sets
+        will be deleted too. This cannot be undone.
+      </ConfirmDeleteModal>
     </section>
   );
 };

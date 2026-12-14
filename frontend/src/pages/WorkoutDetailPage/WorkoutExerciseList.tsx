@@ -3,10 +3,13 @@ import { useDisclosure } from '@mantine/hooks';
 import { IconPlus } from '@tabler/icons-react';
 import { useState } from 'react';
 import type { WorkoutExercise } from '@/api/types';
+import { ConfirmDeleteModal } from '@/components/ConfirmDeleteModal';
 import { QueryError } from '@/components/QueryError';
-import { useWorkoutExercises } from '@/hooks/useWorkoutExercises';
+import {
+  useDeleteWorkoutExercise,
+  useWorkoutExercises,
+} from '@/hooks/useWorkoutExercises';
 import shared from '@/styles/shared.module.css';
-import { DeleteWorkoutExerciseModal } from './DeleteWorkoutExerciseModal';
 import { WorkoutExerciseCard } from './WorkoutExerciseCard';
 import { WorkoutExerciseFormModal } from './WorkoutExerciseFormModal';
 
@@ -29,6 +32,7 @@ export const WorkoutExerciseList = ({
   const [deleteOpened, { open: openDelete, close: closeDelete }] =
     useDisclosure();
   const [deleting, setDeleting] = useState<WorkoutExercise | null>(null);
+  const deleteWorkoutExercise = useDeleteWorkoutExercise(workoutId);
 
   const nextNumber =
     Math.max(0, ...(workoutExercises ?? []).map((we) => we.exerciseNumber)) + 1;
@@ -102,12 +106,19 @@ export const WorkoutExerciseList = ({
         workoutExercise={editing}
         nextNumber={nextNumber}
       />
-      <DeleteWorkoutExerciseModal
+      <ConfirmDeleteModal
         opened={deleteOpened}
         onClose={closeDelete}
-        workoutId={workoutId}
-        workoutExercise={deleting}
-      />
+        mutation={deleteWorkoutExercise}
+        itemId={deleting?.id}
+        title="Remove exercise"
+        confirmLabel="Remove"
+        successTitle="Exercise removed"
+        successMessage={deleting?.exerciseName ?? ''}
+      >
+        Remove <strong>{deleting?.exerciseName}</strong> from this workout? Its
+        sets will be deleted too.
+      </ConfirmDeleteModal>
     </section>
   );
 };

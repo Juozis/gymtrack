@@ -11,11 +11,11 @@ import { useDisclosure } from '@mantine/hooks';
 import { IconArrowLeft, IconPencil, IconTrash } from '@tabler/icons-react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { isNotFoundError } from '@/api/errors';
-import { DeleteWorkoutModal } from '@/components/DeleteWorkoutModal';
+import { ConfirmDeleteModal } from '@/components/ConfirmDeleteModal';
 import { QueryError } from '@/components/QueryError';
 import { WorkoutFormModal } from '@/components/WorkoutFormModal';
 import { ROUTES } from '@/constants/routes';
-import { useWorkout } from '@/hooks/useWorkouts';
+import { useDeleteWorkout, useWorkout } from '@/hooks/useWorkouts';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import shared from '@/styles/shared.module.css';
 import { formatDate } from '@/utils/date';
@@ -35,6 +35,7 @@ export const WorkoutDetailPage = () => {
   const [formOpened, { open: openForm, close: closeForm }] = useDisclosure();
   const [deleteOpened, { open: openDelete, close: closeDelete }] =
     useDisclosure();
+  const deleteWorkout = useDeleteWorkout();
 
   if (!Number.isInteger(workoutId) || isNotFoundError(error)) {
     return <NotFoundPage />;
@@ -98,12 +99,19 @@ export const WorkoutDetailPage = () => {
           onClose={closeForm}
           workout={workout}
         />
-        <DeleteWorkoutModal
+        <ConfirmDeleteModal
           opened={deleteOpened}
           onClose={closeDelete}
           onDeleted={() => navigate(ROUTES.workouts)}
-          workout={workout}
-        />
+          mutation={deleteWorkout}
+          itemId={workout.id}
+          title="Delete workout"
+          successTitle="Workout deleted"
+          successMessage={workout.title}
+        >
+          Delete <strong>{workout.title}</strong>? Its exercises and sets will
+          be deleted too. This cannot be undone.
+        </ConfirmDeleteModal>
       </>
     );
   };

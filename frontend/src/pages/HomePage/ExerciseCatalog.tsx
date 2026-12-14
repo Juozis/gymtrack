@@ -12,11 +12,11 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { type Exercise, MUSCLE_GROUPS, type MuscleGroup } from '@/api/types';
 import { useAuth } from '@/auth/useAuth';
+import { ConfirmDeleteModal } from '@/components/ConfirmDeleteModal';
 import { QueryError } from '@/components/QueryError';
-import { useExercises } from '@/hooks/useExercises';
+import { useDeleteExercise, useExercises } from '@/hooks/useExercises';
 import { useUpdateSearchParams } from '@/hooks/useUpdateSearchParams';
 import shared from '@/styles/shared.module.css';
-import { DeleteExerciseModal } from './DeleteExerciseModal';
 import { ExerciseCard } from './ExerciseCard';
 import { ExerciseFormModal } from './ExerciseFormModal';
 
@@ -45,6 +45,7 @@ export const ExerciseCatalog = () => {
   const [deletingExercise, setDeletingExercise] = useState<Exercise | null>(
     null,
   );
+  const deleteExercise = useDeleteExercise();
 
   const handleCreate = () => {
     setEditingExercise(null);
@@ -137,11 +138,18 @@ export const ExerciseCatalog = () => {
             onClose={closeForm}
             exercise={editingExercise}
           />
-          <DeleteExerciseModal
+          <ConfirmDeleteModal
             opened={deleteOpened}
             onClose={closeDelete}
-            exercise={deletingExercise}
-          />
+            mutation={deleteExercise}
+            itemId={deletingExercise?.id}
+            title="Delete exercise"
+            successTitle="Exercise deleted"
+            successMessage={deletingExercise?.name ?? ''}
+          >
+            Delete <strong>{deletingExercise?.name}</strong>? This cannot be
+            undone.
+          </ConfirmDeleteModal>
         </>
       )}
     </section>
