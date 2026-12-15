@@ -1,5 +1,7 @@
 # GymTrack
 
+Veikianti sistema: https://gymtrack-mvrq.onrender.com (nemokamas serveris po neaktyvumo užmiega, todėl pirmas įkėlimas gali užtrukti iki minutės).
+
 ## Sistemos paskirtis
 
 Projekto tikslas – padėti sporto salės lankytojams sekti savo treniruotes ir daromą fizinę pažangą.
@@ -32,11 +34,11 @@ Taikomosios srities objektų hierarchija: Treniruotė → Treniruotės pratimas 
 1. Sukurti naują pratimą bendrame pratimų sąraše (pavadinimas, aprašymas, raumenų grupė);
 2. Redaguoti ir pašalinti pratimus iš bendro pratimų sąrašo.
 
-## Diegimo diagrama
+## Sistemos architektūra
 
-Žemiau pateiktoje diegimo diagramoje pavaizduota „GymTrack“ sistemos architektūra: naudotojas per naršyklę jungiasi prie Azure serveryje veikiančių komponentų – Web serverio, pateikiančio React aplikaciją, ir „GymTrack“ API, kuris duomenims saugoti naudoja PostgreSQL duomenų bazę.
+Žemiau pateiktoje diegimo diagramoje pavaizduota „GymTrack“ sistemos architektūra: naudotojas per naršyklę HTTPS protokolu jungiasi prie Render debesyje veikiančio Docker konteinerio. Jame veikia „GymTrack“ API (ASP.NET Core Runtime), kuris kartu pateikia ir sukompiliuotą React aplikaciją, todėl abi dalys pasiekiamos tuo pačiu adresu. Duomenims saugoti API naudoja Neon debesyje veikiančią PostgreSQL duomenų bazę.
 
-![Sistemos „GymTrack“ diegimo diagrama](diagrama.png)
+![Sistemos „GymTrack“ diegimo diagrama](docs/diegimo_diagrama.png)
 
 _1 pav. Sistemos „GymTrack“ diegimo diagrama_
 
@@ -46,12 +48,13 @@ Pasirinktos technologijos:
 
 - **Backend: ASP.NET Core (C#)** – plačiai naudojamas API karkasas, turintis įrankius prisijungimo/autorizacijos funkcijoms realizuoti;
 - **Duomenų bazė: PostgreSQL** – patikima, plačiai naudojama duomenų bazių valdymo sistema;
-- **Frontend: React** – populiarus karkasas, skirtas kurti vartotojo sąsajas iš pakartotinai naudojamų komponentų;
-- **Autorizacija: JWT** – žetonais paremta autorizacijos sistema, kuri leidžia naudotojui likti prisijungusiam.
+- **Frontend: React + TypeScript (Vite), Mantine** – populiarus karkasas, skirtas kurti vartotojo sąsajas iš pakartotinai naudojamų komponentų, su paruoštų komponentų biblioteka;
+- **Autorizacija: JWT** – žetonais paremta autorizacijos sistema, kuri leidžia naudotojui likti prisijungusiam;
+- **Talpinimas: Render (Docker) + Neon (PostgreSQL)** – debesų paslaugos su nemokamais planais.
 
 ## Paleidimas
 
-Reikia .NET 10 SDK ir Docker.
+Reikia .NET 10 SDK, Node.js ir Docker:
 
 ```bash
 docker compose up -d          # PostgreSQL
@@ -61,6 +64,16 @@ dotnet run                    # API: https://localhost:7160
 
 Migracijos ir pradiniai duomenys sukuriami automatiškai. API dokumentacija: `https://localhost:7160/scalar/v1`.
 
+Naudotojo sąsaja (kitame terminale, kol veikia API):
+
+```bash
+cd frontend
+npm install
+npm run dev                   # http://localhost:5173
+```
+
+Vite užklausas į `/api` persiunčia paleistam API.
+
 Testiniai naudotojai:
 
 | El. paštas          | Slaptažodis | Rolė  |
@@ -68,6 +81,19 @@ Testiniai naudotojai:
 | `admin@gymtrack.lt` | `Admin123!` | Admin |
 | `jonas@gymtrack.lt` | `User123!`  | User  |
 | `ieva@gymtrack.lt`  | `User123!`  | User  |
+
+## Diegimas
+
+Sistema talpinama Render platformoje kaip vienas Docker konteineris: `Dockerfile` sukompiliuoja React aplikaciją ir įdeda ją į API `wwwroot` katalogą, todėl API ir naudotojo sąsaja pasiekiami tuo pačiu adresu. Duomenų bazė - Neon PostgreSQL. Kiekvienas pakeitimas `main` šakoje įdiegiamas automatiškai.
+
+Render aplinkos kintamieji:
+
+| Kintamasis                    | Paskirtis                        |
+| ----------------------------- | -------------------------------- |
+| `ConnectionStrings__Default`  | PostgreSQL prisijungimo eilutė   |
+| `Jwt__Key`                    | JWT pasirašymo raktas            |
+| `Frontend__AllowedOrigins__0` | Sistemos adresas (CSRF apsaugai) |
+| `PORT`                        | `8080`                           |
 
 ## API
 
@@ -101,6 +127,4 @@ Prisijungus grąžinamas JWT prieigos žetonas (galioja 10 min., siunčiamas `Au
 
 Postman kolekcija su testais visiems prieigos taškams: [postman/GymTrack.postman_collection.json](postman/GymTrack.postman_collection.json).
 
-Kolekciją reikia importuoti į Postman ir paleisti per **Run collection**. Ji pati susikuria testinius duomenis, patikrina atsakymus ir pabaigoje duomenis ištrina.
-
-Postman nustatymuose reikia išjungti **SSL certificate verification** (dėl .NET kūrimo sertifikato).
+Kolekciją reikia importuoti į Postman ir paleisti per **Run collection**. Ji pati susikuria testinius duomenis, patikrina atsakymus ir pabaigoje duomenis ištrina. Postman nustatymuose reikia išjungti SSL certificate verification (dėl .NET kūrimo sertifikato).
