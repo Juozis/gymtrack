@@ -97,7 +97,7 @@ Render aplinkos kintamieji:
 
 ## API
 
-OpenAPI specifikacija: [docs/openapi.json](docs/openapi.json).
+OpenAPI specifikacija su užklausų ir atsakymų pavyzdžiais: [docs/api-spec.yaml](docs/api-spec.yaml).
 
 | Resursas             | Adresas                                                             | Metodai                                  |
 | -------------------- | ------------------------------------------------------------------- | ---------------------------------------- |
