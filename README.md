@@ -42,6 +42,16 @@ Taikomosios srities objektų hierarchija: Treniruotė → Treniruotės pratimas 
 
 _1 pav. Sistemos „GymTrack“ diegimo diagrama_
 
+## Naudotojo sąsaja
+
+Žemiau pateikti pagrindinių langų wireframe ir juos atitinkančios realizacijos ekrano nuotraukos.
+
+| Langas | Wireframe | Realizacija |
+|---|---|---|
+| Pratimų sąrašas | ![Pratimų sąrašo wireframe](docs/wireframes/1-exercises.png) | ![Pratimų sąrašo realizacija](docs/screenshots/1-exercises.png) |
+| Treniruočių sąrašas | ![Treniruočių sąrašo wireframe](docs/wireframes/2-workouts.png) | ![Treniruočių sąrašo realizacija](docs/screenshots/2-workouts.png) |
+| Treniruotės peržiūra | ![Treniruotės peržiūros wireframe](docs/wireframes/3-workout-detail.png) | ![Treniruotės peržiūros realizacija](docs/screenshots/3-workout-detail.png) |
+
 ## Pasirinktų technologijų aprašymas
 
 Pasirinktos technologijos:
@@ -128,3 +138,13 @@ Prisijungus grąžinamas JWT prieigos žetonas (galioja 10 min., siunčiamas `Au
 Postman kolekcija su testais visiems prieigos taškams: [postman/GymTrack.postman_collection.json](postman/GymTrack.postman_collection.json).
 
 Kolekciją reikia importuoti į Postman ir paleisti per **Run collection**. Ji pati susikuria testinius duomenis, patikrina atsakymus ir pabaigoje duomenis ištrina. Postman nustatymuose reikia išjungti SSL certificate verification (dėl .NET kūrimo sertifikato).
+
+## Išvados
+
+Šio projekto išvados:
+
+1. Sukurta REST API sąsaja su ASP.NET Core, kuri leidžia saugoti duomenis PostgreSQL duomenų bazėje apie pratimus, naudotojus, jų treniruotes, treniruočių pratimus, setus ir tuos duomenis modifikuoti. Yra hierarchinė resursų struktūra ir apsauga nuo svetimų duomenų pasiekimo.
+2. Įgyvendinta autorizacija su trumpalaikiais JWT prieigos žetonais (perduodami antraštėje, saugomi atmintyje) ir atnaujinimo žetonais (saugomi HttpOnly slapukuose, keičiami atnaujinimo metu). Neaktyvūs naudotojai lieka prisijungę iki 7 dienų, o aktyviems reikia prisijungti tik kas 180 dienų. Jei žetonas pavogtas ar pakartotinai panaudotas, sesija yra nutraukiama. Todėl sistema naudotis patogu ir pakankamai saugu.
+3. Sukurta naudotojo sąsaja su React ir Mantine komponentų biblioteka, kuri pateikia paruoštus komponentus. Naudotojo sąsaja leidžia naudotojams patogiai bendrauti su sukurta API sąsaja ir gauti pranešimus apie atliktus veiksmus ir klaidas. Naudotojo sąsaja taip pat prisitaiko prie mobiliųjų įrenginių.
+4. API aprašytas pagal OpenAPI 3.1 specifikaciją su užklausų ir atsakymų pavyzdžiais. Todėl API galima suprasti neskaitant programos kodo.
+5. Sistema patalpinta Render platformoje kaip vienas Docker konteineris, o duomenų bazė – Neon platformoje. Tai leidžia nemokamai pateikti paruoštą naudoti sistemą, kuri visiems pasiekiama per naršyklę. Nereikėjo CORS nustatymų ir griežti slapukų nustatymai veikia, nes API ir naudotojo sąsaja pasiekiami tuo pačiu adresu.
