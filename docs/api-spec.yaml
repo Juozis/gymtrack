@@ -1071,7 +1071,7 @@ paths:
                     traceId: 00-75c2802d49169226ef2e4e6cf4f3a876-959220e416f91474-00
       security:
       - Bearer: []
-      description: Open to guests.
+      description: Available to logged-in users; the report includes only their own workouts.
   /api/workouts:
     get:
       tags:
