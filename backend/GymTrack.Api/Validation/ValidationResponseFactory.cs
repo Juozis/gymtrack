@@ -38,7 +38,11 @@ public static class ValidationResponseFactory
         var problemDetailsFactory = httpContext.RequestServices.GetRequiredService<ProblemDetailsFactory>();
         var problem = problemDetailsFactory.CreateValidationProblemDetails(httpContext, errors, statusCode: status);
 
-        return new ObjectResult(problem) { StatusCode = status };
+        return new JsonResult(problem)
+        {
+            StatusCode = status,
+            ContentType = "application/problem+json"
+        };
     }
 
     private static bool IsMalformedBodyKey(string key) =>

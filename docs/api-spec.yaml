@@ -1,0 +1,3215 @@
+openapi: 3.1.1
+info:
+  title: GymTrack API
+  version: 1.0.0
+  description: |-
+    REST API for GymTrack, a web application for logging gym workouts and tracking progress.
+
+    Resource hierarchy: Workout -> Workout exercise -> Set. Exercises form a shared catalog.
+
+    Authentication: `POST /api/auth/login` returns a JWT access token (valid for 10 minutes), sent as `Authorization: Bearer <token>`, and sets a refresh token in an HttpOnly cookie (valid for 7 days). Roles: Guest (not logged in), User, Admin.
+
+    Errors are returned as RFC 9457 problem details (`application/problem+json`). Validation errors (400, 422) also list the invalid fields in `errors`.
+paths:
+  /api/auth/register:
+    post:
+      tags:
+      - Auth
+      summary: Register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterDto'
+            examples:
+              success:
+                summary: Success (-> 201)
+                value:
+                  email: petras@gymtrack.lt
+                  displayName: Petras Jonaitis
+                  password: User123!
+              malformed-json:
+                summary: Malformed json (-> 400)
+                value: '{"email": "petras@gymtrack.lt",'
+              email-already-used:
+                summary: Email already used (-> 409)
+                value:
+                  email: jonas@gymtrack.lt
+                  displayName: Jonas
+                  password: User123!
+              validation-error:
+                summary: Validation error (-> 422)
+                value:
+                  email: not-an-email
+                  displayName: ''
+                  password: '123'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDto'
+              examples:
+                success:
+                  summary: Success
+                  description: 'Request: `POST /api/auth/register`'
+                  value:
+                    id: 4
+                    email: petras@gymtrack.lt
+                    displayName: Petras Jonaitis
+                    role: User
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+              examples:
+                malformed-json:
+                  summary: Malformed json
+                  description: 'Request: `POST /api/auth/register`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.1
+                    title: One or more validation errors occurred.
+                    status: 400
+                    errors:
+                      body:
+                      - The request body is missing or is not valid JSON.
+                    traceId: 00-35100ecc073f52c3707540bfd124f8a3-fd0294da5d107a0f-00
+        '409':
+          description: Conflict
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                email-already-used:
+                  summary: Email already used
+                  description: 'Request: `POST /api/auth/register`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.10
+                    title: Conflict
+                    status: 409
+                    detail: An account with this email already exists.
+                    traceId: 00-ce20252726244638d48e06d6eee19a57-53d97bd592e559ef-00
+        '415':
+          description: Unsupported Media Type
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                wrong-content-type:
+                  summary: Wrong content type
+                  description: 'Request: `POST /api/auth/register (Content-Type: text/plain)`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.16
+                    title: Unsupported Media Type
+                    status: 415
+                    traceId: 00-2969302449b79fbf2d6cc6328819dc2e-01b30e8ba0a3a393-00
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+              examples:
+                validation-error:
+                  summary: Validation error
+                  description: 'Request: `POST /api/auth/register`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc4918#section-11.2
+                    title: One or more validation errors occurred.
+                    status: 422
+                    errors:
+                      email:
+                      - The Email field is not a valid e-mail address.
+                      password:
+                      - The field Password must be a string or array type with a minimum length of '8'.
+                      displayName:
+                      - The DisplayName field is required.
+                    traceId: 00-a011190f541389ed0852970dc84947f2-8343a2116f7938a7-00
+      description: Creates a new account with the User role. Open to guests.
+  /api/auth/login:
+    post:
+      tags:
+      - Auth
+      summary: Log in
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginDto'
+            examples:
+              success:
+                summary: Success (-> 200)
+                value:
+                  email: jonas@gymtrack.lt
+                  password: User123!
+              malformed-json:
+                summary: Malformed json (-> 400)
+                value: '{"email":'
+              wrong-password:
+                summary: Wrong password (-> 401)
+                value:
+                  email: jonas@gymtrack.lt
+                  password: WrongPassword1!
+              validation-error:
+                summary: Validation error (-> 422)
+                value:
+                  email: ''
+                  password: ''
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessTokenDto'
+              examples:
+                success:
+                  summary: Success
+                  description: 'Request: `POST /api/auth/login`'
+                  value:
+                    accessToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJHeW1UcmFjay5DbGllbnQiLCJpc3MiOiJHeW1UcmFjay5BcGkiLCJleHAiOjE3OTczMjc0MTAsImlhdCI6MTc5NzMyNjgxMCwibmJmIjoxNzk3MzI2ODEwLCJzdWIiOiIyIiwicm9sZSI6IlVzZXIiLCJqdGkiOiI4Y2I0ZmE0YS1lZjU1LTQzOTUtYTAzMS05YjYwZmJiMDQwODEifQ.xInKfBKe60WI5YRxWe-xWuJH3BxELubws9pWejav6dw
+                    tokenType: Bearer
+                    expiresIn: 600
+          headers:
+            Set-Cookie:
+              description: Refresh token cookie
+              schema:
+                type: string
+              example: refreshToken=<refresh-token>; expires=Tue, 22 Dec 2026 09:26:50 GMT; path=/api/auth; secure; samesite=strict;
+                httponly
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+              examples:
+                malformed-json:
+                  summary: Malformed json
+                  description: 'Request: `POST /api/auth/login`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.1
+                    title: One or more validation errors occurred.
+                    status: 400
+                    errors:
+                      email:
+                      - The value has an invalid format or type.
+                    traceId: 00-60c3dbda4b243e9cc384a7921d816e80-8d8da43802252249-00
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                wrong-password:
+                  summary: Wrong password
+                  description: 'Request: `POST /api/auth/login`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.2
+                    title: Unauthorized
+                    status: 401
+                    detail: Invalid email or password.
+                    traceId: 00-dc941895f3f159438459bb3382c3c3e1-ce314a6d241fdb7b-00
+        '415':
+          description: Unsupported Media Type
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                wrong-content-type:
+                  summary: Wrong content type
+                  description: 'Request: `POST /api/auth/login (Content-Type: text/plain)`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.16
+                    title: Unsupported Media Type
+                    status: 415
+                    traceId: 00-57c6ed19d6bec4bdecdeb73a9a15dc75-07007a571bedd061-00
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+              examples:
+                validation-error:
+                  summary: Validation error
+                  description: 'Request: `POST /api/auth/login`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc4918#section-11.2
+                    title: One or more validation errors occurred.
+                    status: 422
+                    errors:
+                      email:
+                      - The Email field is required.
+                      password:
+                      - The Password field is required.
+                    traceId: 00-5fb30d0d2045c6271dcf662a72f0501c-e9679035f513e1b0-00
+      description: Checks the email and password. Returns an access token in the body and sets the `refreshToken` cookie (HttpOnly,
+        Secure, SameSite=Strict, Path=/api/auth).
+  /api/auth/refresh:
+    post:
+      tags:
+      - Auth
+      summary: Refresh access token
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessTokenDto'
+              examples:
+                success:
+                  summary: Success
+                  description: 'Request: `POST /api/auth/refresh`'
+                  value:
+                    accessToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJHeW1UcmFjay5DbGllbnQiLCJpc3MiOiJHeW1UcmFjay5BcGkiLCJleHAiOjE3OTczMjc0MTAsImlhdCI6MTc5NzMyNjgxMCwibmJmIjoxNzk3MzI2ODEwLCJzdWIiOiIyIiwicm9sZSI6IlVzZXIiLCJqdGkiOiJlNzQyZjExNi1iMzYyLTQ1ODktYjQ1YS1jZTkxMzNiM2FkNjYifQ.Af9hlB3_-grw0NldlWhWeGf8mUfCWhMaCN3ht49JfMQ
+                    tokenType: Bearer
+                    expiresIn: 600
+          headers:
+            Set-Cookie:
+              description: Refresh token cookie
+              schema:
+                type: string
+              example: refreshToken=<refresh-token>; expires=Tue, 22 Dec 2026 09:26:50 GMT; path=/api/auth; secure; samesite=strict;
+                httponly
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                no-refresh-cookie:
+                  summary: No refresh cookie
+                  description: 'Request: `POST /api/auth/refresh`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.2
+                    title: Unauthorized
+                    status: 401
+                    detail: The refresh token is missing.
+                    traceId: 00-78eb65f5fdd6427bc47cbd6a025f24a0-e06a59cc86144947-00
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                foreign-origin:
+                  summary: Foreign origin
+                  description: 'Request: `POST /api/auth/refresh`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.4
+                    title: Forbidden
+                    status: 403
+                    detail: Requests from this origin are not allowed.
+                    traceId: 00-d3c88fe1fb3c9cf0d3baf6f4efa2a017-2bc319fd85683f5a-00
+      description: Exchanges the `refreshToken` cookie for a new access token and a new refresh token (rotation). Reusing
+        an old refresh token revokes the whole session. Requests whose `Origin` header is not an allowed frontend origin are
+        rejected with 403 (CSRF protection). No request body.
+  /api/auth/logout:
+    post:
+      tags:
+      - Auth
+      summary: Log out
+      responses:
+        '204':
+          description: 'No Content. Example request: `POST /api/auth/logout`'
+          content:
+            application/json: {}
+          headers:
+            Set-Cookie:
+              description: Expired refresh token cookie
+              schema:
+                type: string
+              example: refreshToken=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/api/auth; secure; samesite=strict; httponly
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                foreign-origin:
+                  summary: Foreign origin
+                  description: 'Request: `POST /api/auth/logout`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.4
+                    title: Forbidden
+                    status: 403
+                    detail: Requests from this origin are not allowed.
+                    traceId: 00-8bcd37eeefcb81684c759357c8b948c9-0668b25adc1dccfa-00
+      description: Revokes the refresh token from the cookie and clears the cookie. Requires an allowed `Origin` header. No
+        request body.
+  /api/auth/me:
+    get:
+      tags:
+      - Auth
+      summary: Get current user
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDto'
+              examples:
+                success:
+                  summary: Success
+                  description: 'Request: `GET /api/auth/me`'
+                  value:
+                    id: 2
+                    email: jonas@gymtrack.lt
+                    displayName: Jonas Petrauskas
+                    role: User
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                no-token:
+                  summary: No token
+                  description: 'Request: `GET /api/auth/me`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.2
+                    title: Unauthorized
+                    status: 401
+                    traceId: 00-a2f3a128ee9b718c4df6a5145616c8e9-7c61aba1021e48a1-00
+      security:
+      - Bearer: []
+      description: Returns the user the access token belongs to.
+  /api/exercises:
+    get:
+      tags:
+      - Exercises
+      summary: List exercises, optionally filtered by muscle group
+      parameters:
+      - name: muscleGroup
+        in: query
+        schema:
+          $ref: '#/components/schemas/MuscleGroup'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ExerciseDto'
+              examples:
+                success:
+                  summary: Success
+                  description: 'Request: `GET /api/exercises?muscleGroup=Chest`'
+                  value:
+                  - id: 1
+                    name: Bench Press
+                    description: Barbell press lying on a flat bench.
+                    muscleGroup: Chest
+                    _links:
+                      self:
+                        href: /api/exercises/1
+                      progress:
+                        href: /api/exercises/1/progress
+                  - id: 2
+                    name: Incline Dumbbell Press
+                    description: Dumbbell press on a bench inclined at 30–45°, emphasizing the upper chest.
+                    muscleGroup: Chest
+                    _links:
+                      self:
+                        href: /api/exercises/2
+                      progress:
+                        href: /api/exercises/2/progress
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+              examples:
+                invalid-muscle-group:
+                  summary: Invalid muscle group
+                  description: 'Request: `GET /api/exercises?muscleGroup=Neck`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.1
+                    title: One or more validation errors occurred.
+                    status: 400
+                    errors:
+                      muscleGroup:
+                      - The value 'Neck' is not valid.
+                    traceId: 00-5bd420c33834d409f433b05536b39f8e-a98468077ffa0899-00
+      description: Open to guests.
+    post:
+      tags:
+      - Exercises
+      summary: Create an exercise
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateExerciseDto'
+            examples:
+              success:
+                summary: Success (-> 201)
+                value:
+                  name: Cable Fly
+                  description: Bringing cable handles together in front of the chest.
+                  muscleGroup: Chest
+              malformed-json:
+                summary: Malformed json (-> 400)
+                value: '{"name": "Cable Fly",'
+              no-token:
+                summary: No token (-> 401)
+                value:
+                  name: Cable Fly
+                  description: Bringing cable handles together in front of the chest.
+                  muscleGroup: Chest
+              not-admin:
+                summary: Not admin (-> 403)
+                value:
+                  name: Cable Fly
+                  description: Bringing cable handles together in front of the chest.
+                  muscleGroup: Chest
+              duplicate-name:
+                summary: Duplicate name (-> 409)
+                value:
+                  name: Cable Fly
+                  description: Bringing cable handles together in front of the chest.
+                  muscleGroup: Chest
+              validation-error:
+                summary: Validation error (-> 422)
+                value:
+                  name: ''
+                  muscleGroup: null
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExerciseDto'
+              examples:
+                success:
+                  summary: Success
+                  description: 'Request: `POST /api/exercises`'
+                  value:
+                    id: 12
+                    name: Cable Fly
+                    description: Bringing cable handles together in front of the chest.
+                    muscleGroup: Chest
+                    _links:
+                      self:
+                        href: /api/exercises/12
+                      progress:
+                        href: /api/exercises/12/progress
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+              examples:
+                malformed-json:
+                  summary: Malformed json
+                  description: 'Request: `POST /api/exercises`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.1
+                    title: One or more validation errors occurred.
+                    status: 400
+                    errors:
+                      body:
+                      - The request body is missing or is not valid JSON.
+                    traceId: 00-cbbbc48543dc2a396dfa29ed849c4bf4-7900c838551a08f2-00
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                no-token:
+                  summary: No token
+                  description: 'Request: `POST /api/exercises`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.2
+                    title: Unauthorized
+                    status: 401
+                    traceId: 00-7ee51d388a168d874e099d6ad6973ddd-e375efa9884d79bc-00
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                not-admin:
+                  summary: Not admin
+                  description: 'Request: `POST /api/exercises`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.4
+                    title: Forbidden
+                    status: 403
+                    traceId: 00-eae71cbe9490bec1674223322fb77447-6b4c24a5e559bc19-00
+        '409':
+          description: Conflict
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                duplicate-name:
+                  summary: Duplicate name
+                  description: 'Request: `POST /api/exercises`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.10
+                    title: Conflict
+                    status: 409
+                    detail: Exercise with name 'Cable Fly' already exists.
+                    traceId: 00-ac599ccbcb7e8d4896018c04f6a0ba69-3761b4df66ab4d02-00
+        '415':
+          description: Unsupported Media Type
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                wrong-content-type:
+                  summary: Wrong content type
+                  description: 'Request: `POST /api/exercises (Content-Type: text/plain)`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.16
+                    title: Unsupported Media Type
+                    status: 415
+                    traceId: 00-4da58e6e04fbb96a22078743ac2582ad-41b0198630f39d3b-00
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+              examples:
+                validation-error:
+                  summary: Validation error
+                  description: 'Request: `POST /api/exercises`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc4918#section-11.2
+                    title: One or more validation errors occurred.
+                    status: 422
+                    errors:
+                      name:
+                      - The Name field is required.
+                      muscleGroup:
+                      - The MuscleGroup field is required.
+                    traceId: 00-967830382d4142dfb63d5ffdf26153f6-41c639c3339a2bb3-00
+      security:
+      - Bearer: []
+      description: Admin only.
+  /api/exercises/{id}:
+    get:
+      tags:
+      - Exercises
+      summary: Get an exercise
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExerciseDto'
+              examples:
+                success:
+                  summary: Success
+                  description: 'Request: `GET /api/exercises/1`'
+                  value:
+                    id: 1
+                    name: Bench Press
+                    description: Barbell press lying on a flat bench.
+                    muscleGroup: Chest
+                    _links:
+                      self:
+                        href: /api/exercises/1
+                      progress:
+                        href: /api/exercises/1/progress
+        '404':
+          description: Not Found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                not-found:
+                  summary: Not found
+                  description: 'Request: `GET /api/exercises/99999`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.5
+                    title: Resource not found
+                    status: 404
+                    detail: Exercise with id 99999 was not found.
+                    traceId: 00-7e4e271acad28b065ba2368e8d5f8bc1-8df3b3bb4739f037-00
+      description: Open to guests.
+    put:
+      tags:
+      - Exercises
+      summary: Update an exercise
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateExerciseDto'
+            examples:
+              success:
+                summary: Success (-> 200)
+                value:
+                  name: Cable Crossover
+                  description: Cable fly performed from high pulleys.
+                  muscleGroup: Chest
+              malformed-json:
+                summary: Malformed json (-> 400)
+                value: '{"name":'
+              no-token:
+                summary: No token (-> 401)
+                value:
+                  name: Cable Crossover
+                  description: Cable fly performed from high pulleys.
+                  muscleGroup: Chest
+              not-admin:
+                summary: Not admin (-> 403)
+                value:
+                  name: Cable Crossover
+                  description: Cable fly performed from high pulleys.
+                  muscleGroup: Chest
+              not-found:
+                summary: Not found (-> 404)
+                value:
+                  name: Cable Crossover
+                  description: Cable fly performed from high pulleys.
+                  muscleGroup: Chest
+              duplicate-name:
+                summary: Duplicate name (-> 409)
+                value:
+                  name: Bench Press
+                  description: null
+                  muscleGroup: Chest
+              invalid-enum-value:
+                summary: Invalid enum value (-> 400)
+                value:
+                  name: ''
+                  muscleGroup: Neck
+              validation-error:
+                summary: Validation error (-> 422)
+                value:
+                  name: ''
+                  description: null
+                  muscleGroup: null
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExerciseDto'
+              examples:
+                success:
+                  summary: Success
+                  description: 'Request: `PUT /api/exercises/12`'
+                  value:
+                    id: 12
+                    name: Cable Crossover
+                    description: Cable fly performed from high pulleys.
+                    muscleGroup: Chest
+                    _links:
+                      self:
+                        href: /api/exercises/12
+                      progress:
+                        href: /api/exercises/12/progress
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+              examples:
+                malformed-json:
+                  summary: Malformed json
+                  description: 'Request: `PUT /api/exercises/12`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.1
+                    title: One or more validation errors occurred.
+                    status: 400
+                    errors:
+                      name:
+                      - The value has an invalid format or type.
+                    traceId: 00-e675572d2baba9ac9f6aa4337c08ab66-c69352c16845f8d7-00
+                invalid-enum-value:
+                  summary: Invalid enum value
+                  description: 'Request: `PUT /api/exercises/12`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.1
+                    title: One or more validation errors occurred.
+                    status: 400
+                    errors:
+                      muscleGroup:
+                      - The value has an invalid format or type.
+                    traceId: 00-e8e751bd4d96c9963e880d73ea3dbdbc-89a63598e790f244-00
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                no-token:
+                  summary: No token
+                  description: 'Request: `PUT /api/exercises/12`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.2
+                    title: Unauthorized
+                    status: 401
+                    traceId: 00-dde483787df75765d613ed7725ed6aea-c12446e6aae2d22c-00
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                not-admin:
+                  summary: Not admin
+                  description: 'Request: `PUT /api/exercises/12`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.4
+                    title: Forbidden
+                    status: 403
+                    traceId: 00-519354573a204cbaeb5098ef25a2d241-69e487e6e9360290-00
+        '404':
+          description: Not Found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                not-found:
+                  summary: Not found
+                  description: 'Request: `PUT /api/exercises/99999`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.5
+                    title: Resource not found
+                    status: 404
+                    detail: Exercise with id 99999 was not found.
+                    traceId: 00-027e2eaddae7c0508aaf3aa9ea095095-9a7c6da0412e7cd3-00
+        '409':
+          description: Conflict
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                duplicate-name:
+                  summary: Duplicate name
+                  description: 'Request: `PUT /api/exercises/12`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.10
+                    title: Conflict
+                    status: 409
+                    detail: Exercise with name 'Bench Press' already exists.
+                    traceId: 00-3edd3f40ff8dfc9cbeb88bd3b340135e-1240c723cd0bd9d1-00
+        '415':
+          description: Unsupported Media Type
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                wrong-content-type:
+                  summary: Wrong content type
+                  description: 'Request: `PUT /api/exercises/12 (Content-Type: text/plain)`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.16
+                    title: Unsupported Media Type
+                    status: 415
+                    traceId: 00-5b6c7049a5dc51cb77f0f0e126a85632-31360c732c37a68b-00
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+              examples:
+                validation-error:
+                  summary: Validation error
+                  description: 'Request: `PUT /api/exercises/1`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc4918#section-11.2
+                    title: One or more validation errors occurred.
+                    status: 422
+                    errors:
+                      name:
+                      - The Name field is required.
+                      muscleGroup:
+                      - The MuscleGroup field is required.
+                    traceId: 00-8fd757ba6c37f03694933de0b9d290f6-049d81bbc0456ecc-00
+      security:
+      - Bearer: []
+      description: Admin only.
+    delete:
+      tags:
+      - Exercises
+      summary: Delete an exercise
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        '204':
+          description: 'No Content. Example request: `DELETE /api/exercises/12`'
+          content:
+            application/json: {}
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                no-token:
+                  summary: No token
+                  description: 'Request: `DELETE /api/exercises/12`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.2
+                    title: Unauthorized
+                    status: 401
+                    traceId: 00-e57b33ad12eb839232db69abcfffbad7-23a2736fdcda1118-00
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                not-admin:
+                  summary: Not admin
+                  description: 'Request: `DELETE /api/exercises/1`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.4
+                    title: Forbidden
+                    status: 403
+                    traceId: 00-f651692164fa0a79f9f26651885794d2-00320a9d20aad5fe-00
+        '404':
+          description: Not Found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                not-found:
+                  summary: Not found
+                  description: 'Request: `DELETE /api/exercises/12`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.5
+                    title: Resource not found
+                    status: 404
+                    detail: Exercise with id 12 was not found.
+                    traceId: 00-523ff70cbb8c230422e25672c692314a-0de1756bfdb9b77c-00
+        '409':
+          description: Conflict
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                used-in-workouts:
+                  summary: Used in workouts
+                  description: 'Request: `DELETE /api/exercises/1`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.10
+                    title: Conflict
+                    status: 409
+                    detail: Exercise 'Bench Press' cannot be deleted because it is used in existing workouts.
+                    traceId: 00-860afaf6f3adc2ac62951fce5f0b9354-8c4f460cdf83008c-00
+      security:
+      - Bearer: []
+      description: Admin only.
+  /api/exercises/{id}/progress:
+    get:
+      tags:
+      - Exercises
+      summary: Get progress report for an exercise
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      - name: from
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExerciseProgressDto'
+              examples:
+                success:
+                  summary: Success
+                  description: 'Request: `GET /api/exercises/1/progress?from=2026-11-01&to=2026-12-31`'
+                  value:
+                    exerciseId: 1
+                    exerciseName: Bench Press
+                    muscleGroup: Chest
+                    personalBestKg: 82.5
+                    totalWorkouts: 4
+                    entries:
+                    - workoutId: 1
+                      date: '2026-11-02'
+                      maxWeightKg: 70.0
+                      totalReps: 24
+                      volumeKg: 1540.0
+                    - workoutId: 7
+                      date: '2026-11-20'
+                      maxWeightKg: 75.0
+                      totalReps: 24
+                      volumeKg: 1680.0
+                    - workoutId: 11
+                      date: '2026-12-04'
+                      maxWeightKg: 80.0
+                      totalReps: 18
+                      volumeKg: 1330.0
+                    - workoutId: 13
+                      date: '2026-12-11'
+                      maxWeightKg: 82.5
+                      totalReps: 17
+                      volumeKg: 1292.5
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+              examples:
+                invalid-date-range:
+                  summary: Invalid date range
+                  description: 'Request: `GET /api/exercises/1/progress?from=2026-12-31&to=2026-11-01`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.1
+                    title: One or more validation errors occurred.
+                    status: 400
+                    errors:
+                      from:
+                      - '''from'' must be earlier than or equal to ''to''.'
+                    traceId: 00-80e05feb95a76bef7b8f4c3b223bcdbf-3d2b7c43bf514df7-00
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                no-token:
+                  summary: No token
+                  description: 'Request: `GET /api/exercises/1/progress`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.2
+                    title: Unauthorized
+                    status: 401
+                    traceId: 00-01bec9bff5d088e13ec4c82b64cbc416-13869c29b363c82f-00
+        '404':
+          description: Not Found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                not-found:
+                  summary: Not found
+                  description: 'Request: `GET /api/exercises/99999/progress`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.5
+                    title: Resource not found
+                    status: 404
+                    detail: Exercise with id 99999 was not found.
+                    traceId: 00-75c2802d49169226ef2e4e6cf4f3a876-959220e416f91474-00
+      security:
+      - Bearer: []
+      description: Open to guests.
+  /api/workouts:
+    get:
+      tags:
+      - Workouts
+      summary: List workouts with pagination and date filtering
+      parameters:
+      - name: from
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: page
+        in: query
+        schema:
+          maximum: 10000
+          minimum: 1
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          maximum: 50
+          minimum: 1
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedResponseOfWorkoutDto'
+              examples:
+                success:
+                  summary: Success
+                  description: 'Request: `GET /api/workouts?from=2026-11-01&to=2026-12-31&page=1&pageSize=2`'
+                  value:
+                    items:
+                    - id: 15
+                      date: '2026-12-15'
+                      durationMinutes: 70
+                      title: Legs & Core
+                      description: Squat moving well, 115 kg for a triple.
+                      _links:
+                        self:
+                          href: /api/workouts/15
+                        exercises:
+                          href: /api/workouts/15/exercises
+                    - id: 14
+                      date: '2026-12-13'
+                      durationMinutes: 65
+                      title: Back & Biceps
+                      description: null
+                      _links:
+                        self:
+                          href: /api/workouts/14
+                        exercises:
+                          href: /api/workouts/14/exercises
+                    page: 1
+                    pageSize: 2
+                    totalCount: 11
+                    totalPages: 6
+                    _links:
+                      self:
+                        href: /api/workouts?page=1&pageSize=2&from=2026-11-01&to=2026-12-31
+                      next:
+                        href: /api/workouts?page=2&pageSize=2&from=2026-11-01&to=2026-12-31
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+              examples:
+                invalid-page:
+                  summary: Invalid page
+                  description: 'Request: `GET /api/workouts?page=0`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.1
+                    title: One or more validation errors occurred.
+                    status: 400
+                    errors:
+                      page:
+                      - The field Page must be between 1 and 10000.
+                    traceId: 00-670493407c310975335570da8d5fe8cb-54bea1fecbf58242-00
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                no-token:
+                  summary: No token
+                  description: 'Request: `GET /api/workouts`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.2
+                    title: Unauthorized
+                    status: 401
+                    traceId: 00-018392f705c671e45185e06d164dd097-64f41515b3576cee-00
+      security:
+      - Bearer: []
+      description: Available to logged-in users; each user can only access their own workouts.
+    post:
+      tags:
+      - Workouts
+      summary: Create a workout
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateWorkoutDto'
+            examples:
+              success:
+                summary: Success (-> 201)
+                value:
+                  date: '2026-12-15'
+                  durationMinutes: 45
+                  title: Upper Body
+                  description: Short session before the defense.
+              malformed-json:
+                summary: Malformed json (-> 400)
+                value: '{"title":'
+              no-token:
+                summary: No token (-> 401)
+                value:
+                  date: '2026-12-15'
+                  durationMinutes: 45
+                  title: Upper Body
+                  description: Short session before the defense.
+              validation-error:
+                summary: Validation error (-> 422)
+                value:
+                  date: null
+                  durationMinutes: -5
+                  title: ''
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkoutDto'
+              examples:
+                success:
+                  summary: Success
+                  description: 'Request: `POST /api/workouts`'
+                  value:
+                    id: 16
+                    date: '2026-12-15'
+                    durationMinutes: 45
+                    title: Upper Body
+                    description: Short session before the defense.
+                    _links:
+                      self:
+                        href: /api/workouts/16
+                      exercises:
+                        href: /api/workouts/16/exercises
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+              examples:
+                malformed-json:
+                  summary: Malformed json
+                  description: 'Request: `POST /api/workouts`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.1
+                    title: One or more validation errors occurred.
+                    status: 400
+                    errors:
+                      title:
+                      - The value has an invalid format or type.
+                    traceId: 00-2e84fee6f5c83a86bbdfff970386cc50-d5e4acf5a6016ec5-00
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                no-token:
+                  summary: No token
+                  description: 'Request: `POST /api/workouts`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.2
+                    title: Unauthorized
+                    status: 401
+                    traceId: 00-764df935e398d0a864b8213d738b868a-3307ae1aa4201f27-00
+        '415':
+          description: Unsupported Media Type
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                wrong-content-type:
+                  summary: Wrong content type
+                  description: 'Request: `POST /api/workouts (Content-Type: text/plain)`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.16
+                    title: Unsupported Media Type
+                    status: 415
+                    traceId: 00-c1d65db6f8b1156976193233e8ba43eb-aa9a1d682a48f853-00
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+              examples:
+                validation-error:
+                  summary: Validation error
+                  description: 'Request: `POST /api/workouts`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc4918#section-11.2
+                    title: One or more validation errors occurred.
+                    status: 422
+                    errors:
+                      date:
+                      - The Date field is required.
+                      title:
+                      - The Title field is required.
+                      durationMinutes:
+                      - The field DurationMinutes must be between 1 and 600.
+                    traceId: 00-1f95ec447fb6eeaa8af21215b80a7fc3-109648446c81dcae-00
+      security:
+      - Bearer: []
+      description: Available to logged-in users; each user can only access their own workouts.
+  /api/workouts/{id}:
+    get:
+      tags:
+      - Workouts
+      summary: Get a workout
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkoutDto'
+              examples:
+                success:
+                  summary: Success
+                  description: 'Request: `GET /api/workouts/16`'
+                  value:
+                    id: 16
+                    date: '2026-12-15'
+                    durationMinutes: 45
+                    title: Upper Body
+                    description: Short session before the defense.
+                    _links:
+                      self:
+                        href: /api/workouts/16
+                      exercises:
+                        href: /api/workouts/16/exercises
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                no-token:
+                  summary: No token
+                  description: 'Request: `GET /api/workouts/16`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.2
+                    title: Unauthorized
+                    status: 401
+                    traceId: 00-d233edfe668019961ccacfa6846e4d43-a313cd6d01c3215e-00
+        '404':
+          description: Not Found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                other-user-s-workout:
+                  summary: Other user's workout
+                  description: 'Request: `GET /api/workouts/16`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.5
+                    title: Resource not found
+                    status: 404
+                    detail: Workout with id 16 was not found.
+                    traceId: 00-4089c9ca528ee02ceaf41c7a5bc5b2f6-77af860a36df0975-00
+      security:
+      - Bearer: []
+      description: Available to logged-in users; each user can only access their own workouts.
+    put:
+      tags:
+      - Workouts
+      summary: Update a workout
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateWorkoutDto'
+            examples:
+              success:
+                summary: Success (-> 200)
+                value:
+                  date: '2026-12-15'
+                  durationMinutes: 50
+                  title: Upper Body
+                  description: Added a few extra sets.
+              malformed-json:
+                summary: Malformed json (-> 400)
+                value: '{"title":'
+              no-token:
+                summary: No token (-> 401)
+                value:
+                  date: '2026-12-15'
+                  durationMinutes: 50
+                  title: Upper Body
+                  description: Added a few extra sets.
+              not-found:
+                summary: Not found (-> 404)
+                value:
+                  date: '2026-12-15'
+                  durationMinutes: 50
+                  title: Upper Body
+                  description: Added a few extra sets.
+              validation-error:
+                summary: Validation error (-> 422)
+                value:
+                  date: null
+                  durationMinutes: 0
+                  title: ''
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkoutDto'
+              examples:
+                success:
+                  summary: Success
+                  description: 'Request: `PUT /api/workouts/16`'
+                  value:
+                    id: 16
+                    date: '2026-12-15'
+                    durationMinutes: 50
+                    title: Upper Body
+                    description: Added a few extra sets.
+                    _links:
+                      self:
+                        href: /api/workouts/16
+                      exercises:
+                        href: /api/workouts/16/exercises
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+              examples:
+                malformed-json:
+                  summary: Malformed json
+                  description: 'Request: `PUT /api/workouts/16`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.1
+                    title: One or more validation errors occurred.
+                    status: 400
+                    errors:
+                      title:
+                      - The value has an invalid format or type.
+                    traceId: 00-a3a96215e5fdf904639c4bace916e487-9d7fad605ce913f7-00
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                no-token:
+                  summary: No token
+                  description: 'Request: `PUT /api/workouts/16`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.2
+                    title: Unauthorized
+                    status: 401
+                    traceId: 00-c2a5ab4f7759c0883490493b1ae6e3d6-7100ae9f893b7635-00
+        '404':
+          description: Not Found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                not-found:
+                  summary: Not found
+                  description: 'Request: `PUT /api/workouts/99999`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.5
+                    title: Resource not found
+                    status: 404
+                    detail: Workout with id 99999 was not found.
+                    traceId: 00-2c368cb896e768e5ed1ce056a9b033a9-88ba96e8d8df3481-00
+        '415':
+          description: Unsupported Media Type
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                wrong-content-type:
+                  summary: Wrong content type
+                  description: 'Request: `PUT /api/workouts/16 (Content-Type: text/plain)`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.16
+                    title: Unsupported Media Type
+                    status: 415
+                    traceId: 00-bd5d5ab92e5dc88babd2bf5ab4a1374c-dae9dee22bff7049-00
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+              examples:
+                validation-error:
+                  summary: Validation error
+                  description: 'Request: `PUT /api/workouts/16`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc4918#section-11.2
+                    title: One or more validation errors occurred.
+                    status: 422
+                    errors:
+                      date:
+                      - The Date field is required.
+                      title:
+                      - The Title field is required.
+                      durationMinutes:
+                      - The field DurationMinutes must be between 1 and 600.
+                    traceId: 00-8ab224fde4d7b8e907935f4cfdf2965c-cdecfd3af212c378-00
+      security:
+      - Bearer: []
+      description: Available to logged-in users; each user can only access their own workouts.
+    delete:
+      tags:
+      - Workouts
+      summary: Delete a workout
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        '204':
+          description: 'No Content. Example request: `DELETE /api/workouts/16`'
+          content:
+            application/json: {}
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                no-token:
+                  summary: No token
+                  description: 'Request: `DELETE /api/workouts/16`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.2
+                    title: Unauthorized
+                    status: 401
+                    traceId: 00-eb55e9fd5d120f3226f0a6aef1dc3704-a640b4ceeb83bd66-00
+        '404':
+          description: Not Found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                not-found:
+                  summary: Not found
+                  description: 'Request: `DELETE /api/workouts/16`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.5
+                    title: Resource not found
+                    status: 404
+                    detail: Workout with id 16 was not found.
+                    traceId: 00-e03b3a851a8fc013925ad3f3f7211878-cae8c2987f01ad7b-00
+      security:
+      - Bearer: []
+      description: Available to logged-in users; each user can only access their own workouts.
+  /api/workouts/{workoutId}/exercises:
+    get:
+      tags:
+      - WorkoutExercises
+      summary: List exercises in a workout
+      parameters:
+      - name: workoutId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WorkoutExerciseDto'
+              examples:
+                success:
+                  summary: Success
+                  description: 'Request: `GET /api/workouts/16/exercises`'
+                  value:
+                  - id: 44
+                    workoutId: 16
+                    exerciseId: 1
+                    exerciseName: Bench Press
+                    exerciseNumber: 1
+                    notes: Pause on the chest.
+                    _links:
+                      self:
+                        href: /api/workouts/16/exercises/44
+                      sets:
+                        href: /api/workouts/16/exercises/44/sets
+                      exercise:
+                        href: /api/exercises/1
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                no-token:
+                  summary: No token
+                  description: 'Request: `GET /api/workouts/16/exercises`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.2
+                    title: Unauthorized
+                    status: 401
+                    traceId: 00-175dcbe7330515b4888eb7eb922cc7a9-8319136c8b1ec698-00
+        '404':
+          description: Not Found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                workout-not-found:
+                  summary: Workout not found
+                  description: 'Request: `GET /api/workouts/99999/exercises`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.5
+                    title: Resource not found
+                    status: 404
+                    detail: Workout with id 99999 was not found.
+                    traceId: 00-766603ade56e573c3794f7cfc74a0ca0-87d68f07c1a285fb-00
+      security:
+      - Bearer: []
+      description: Available to logged-in users, only inside their own workouts.
+    post:
+      tags:
+      - WorkoutExercises
+      summary: Add an exercise to a workout
+      parameters:
+      - name: workoutId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateWorkoutExerciseDto'
+            examples:
+              success:
+                summary: Success (-> 201)
+                value:
+                  exerciseId: 1
+                  exerciseNumber: 1
+                  notes: Pause on the chest.
+              malformed-json:
+                summary: Malformed json (-> 400)
+                value: '{"exerciseId":'
+              no-token:
+                summary: No token (-> 401)
+                value:
+                  exerciseId: 1
+                  exerciseNumber: 1
+                  notes: Pause on the chest.
+              workout-not-found:
+                summary: Workout not found (-> 404)
+                value:
+                  exerciseId: 1
+                  exerciseNumber: 1
+                  notes: Pause on the chest.
+              duplicate-exercise-number:
+                summary: Duplicate exercise number (-> 409)
+                value:
+                  exerciseId: 1
+                  exerciseNumber: 1
+                  notes: Pause on the chest.
+              validation-error:
+                summary: Validation error (-> 422)
+                value:
+                  exerciseId: null
+                  exerciseNumber: 0
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkoutExerciseDto'
+              examples:
+                success:
+                  summary: Success
+                  description: 'Request: `POST /api/workouts/16/exercises`'
+                  value:
+                    id: 44
+                    workoutId: 16
+                    exerciseId: 1
+                    exerciseName: Bench Press
+                    exerciseNumber: 1
+                    notes: Pause on the chest.
+                    _links:
+                      self:
+                        href: /api/workouts/16/exercises/44
+                      sets:
+                        href: /api/workouts/16/exercises/44/sets
+                      exercise:
+                        href: /api/exercises/1
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+              examples:
+                malformed-json:
+                  summary: Malformed json
+                  description: 'Request: `POST /api/workouts/16/exercises`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.1
+                    title: One or more validation errors occurred.
+                    status: 400
+                    errors:
+                      exerciseId:
+                      - The value has an invalid format or type.
+                    traceId: 00-4cac0fd0176278310a3553065df91c4f-5599fd81a9ac5cfc-00
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                no-token:
+                  summary: No token
+                  description: 'Request: `POST /api/workouts/16/exercises`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.2
+                    title: Unauthorized
+                    status: 401
+                    traceId: 00-a5f43b365a8687dc68121f5358e433c4-c09b41555c2bcebf-00
+        '404':
+          description: Not Found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                workout-not-found:
+                  summary: Workout not found
+                  description: 'Request: `POST /api/workouts/99999/exercises`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.5
+                    title: Resource not found
+                    status: 404
+                    detail: Workout with id 99999 was not found.
+                    traceId: 00-0766f5b018170e96bf35ffe7abdbb3c9-b5dae5108692bc54-00
+        '409':
+          description: Conflict
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                duplicate-exercise-number:
+                  summary: Duplicate exercise number
+                  description: 'Request: `POST /api/workouts/16/exercises`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.10
+                    title: Conflict
+                    status: 409
+                    detail: Workout 16 already has an exercise with number 1.
+                    traceId: 00-2ca0cbf48685a4df9a03b1eed901e169-75aecf8099b97be3-00
+        '415':
+          description: Unsupported Media Type
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                wrong-content-type:
+                  summary: Wrong content type
+                  description: 'Request: `POST /api/workouts/16/exercises (Content-Type: text/plain)`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.16
+                    title: Unsupported Media Type
+                    status: 415
+                    traceId: 00-8966bd06bf5e306717db70fcd00527ae-a5c5c6b264032af0-00
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+              examples:
+                validation-error:
+                  summary: Validation error
+                  description: 'Request: `POST /api/workouts/16/exercises`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc4918#section-11.2
+                    title: One or more validation errors occurred.
+                    status: 422
+                    errors:
+                      exerciseId:
+                      - The ExerciseId field is required.
+                      exerciseNumber:
+                      - The field ExerciseNumber must be between 1 and 50.
+                    traceId: 00-3f9d766471d225a6a38414ad2e2bec9d-c4337aeb252746bd-00
+      security:
+      - Bearer: []
+      description: Available to logged-in users, only inside their own workouts.
+  /api/workouts/{workoutId}/exercises/{id}:
+    get:
+      tags:
+      - WorkoutExercises
+      summary: Get an exercise in a workout
+      parameters:
+      - name: workoutId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkoutExerciseDto'
+              examples:
+                success:
+                  summary: Success
+                  description: 'Request: `GET /api/workouts/16/exercises/44`'
+                  value:
+                    id: 44
+                    workoutId: 16
+                    exerciseId: 1
+                    exerciseName: Bench Press
+                    exerciseNumber: 1
+                    notes: Pause on the chest.
+                    _links:
+                      self:
+                        href: /api/workouts/16/exercises/44
+                      sets:
+                        href: /api/workouts/16/exercises/44/sets
+                      exercise:
+                        href: /api/exercises/1
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                no-token:
+                  summary: No token
+                  description: 'Request: `GET /api/workouts/16/exercises/44`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.2
+                    title: Unauthorized
+                    status: 401
+                    traceId: 00-655c9ad0094aca4a22b4479913d78e02-912a2250ddad5ede-00
+        '404':
+          description: Not Found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                not-found:
+                  summary: Not found
+                  description: 'Request: `GET /api/workouts/16/exercises/99999`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.5
+                    title: Resource not found
+                    status: 404
+                    detail: Workout exercise with id 99999 was not found in workout with id 16.
+                    traceId: 00-c995d4c8ad6695a7bc2f34f8d78c6a04-e8788f96f1e92fb2-00
+      security:
+      - Bearer: []
+      description: Available to logged-in users, only inside their own workouts.
+    put:
+      tags:
+      - WorkoutExercises
+      summary: Update an exercise in a workout
+      parameters:
+      - name: workoutId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateWorkoutExerciseDto'
+            examples:
+              success:
+                summary: Success (-> 200)
+                value:
+                  exerciseNumber: 1
+                  notes: Pause on the chest, 2 seconds.
+              malformed-json:
+                summary: Malformed json (-> 400)
+                value: '{"exerciseNumber":'
+              no-token:
+                summary: No token (-> 401)
+                value:
+                  exerciseNumber: 1
+                  notes: Pause on the chest, 2 seconds.
+              not-found:
+                summary: Not found (-> 404)
+                value:
+                  exerciseNumber: 1
+                  notes: Pause on the chest, 2 seconds.
+              duplicate-exercise-number:
+                summary: Duplicate exercise number (-> 409)
+                value:
+                  exerciseNumber: 1
+                  notes: null
+              validation-error:
+                summary: Validation error (-> 422)
+                value:
+                  exerciseNumber: null
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkoutExerciseDto'
+              examples:
+                success:
+                  summary: Success
+                  description: 'Request: `PUT /api/workouts/16/exercises/44`'
+                  value:
+                    id: 44
+                    workoutId: 16
+                    exerciseId: 1
+                    exerciseName: Bench Press
+                    exerciseNumber: 1
+                    notes: Pause on the chest, 2 seconds.
+                    _links:
+                      self:
+                        href: /api/workouts/16/exercises/44
+                      sets:
+                        href: /api/workouts/16/exercises/44/sets
+                      exercise:
+                        href: /api/exercises/1
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+              examples:
+                malformed-json:
+                  summary: Malformed json
+                  description: 'Request: `PUT /api/workouts/16/exercises/44`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.1
+                    title: One or more validation errors occurred.
+                    status: 400
+                    errors:
+                      exerciseNumber:
+                      - The value has an invalid format or type.
+                    traceId: 00-6f972e8a41e681e18a624629e9d92146-e545419f342f12c3-00
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                no-token:
+                  summary: No token
+                  description: 'Request: `PUT /api/workouts/16/exercises/44`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.2
+                    title: Unauthorized
+                    status: 401
+                    traceId: 00-898f97f23ca168a290ff28da0afeffdc-732298f3c3afe02b-00
+        '404':
+          description: Not Found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                not-found:
+                  summary: Not found
+                  description: 'Request: `PUT /api/workouts/16/exercises/99999`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.5
+                    title: Resource not found
+                    status: 404
+                    detail: Workout exercise with id 99999 was not found in workout with id 16.
+                    traceId: 00-b79de7c021124f09204704f18139ba4b-7c68b794f213c02e-00
+        '409':
+          description: Conflict
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                duplicate-exercise-number:
+                  summary: Duplicate exercise number
+                  description: 'Request: `PUT /api/workouts/16/exercises/45`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.10
+                    title: Conflict
+                    status: 409
+                    detail: Workout 16 already has an exercise with number 1.
+                    traceId: 00-1b4e7a8e7f86f6585faab7f1c5359dd0-ca1d8e079048db4f-00
+        '415':
+          description: Unsupported Media Type
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                wrong-content-type:
+                  summary: Wrong content type
+                  description: 'Request: `PUT /api/workouts/16/exercises/44 (Content-Type: text/plain)`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.16
+                    title: Unsupported Media Type
+                    status: 415
+                    traceId: 00-34e7cd6f2c1c952a46d84015b24c303d-76f0a9392afb6f3d-00
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+              examples:
+                validation-error:
+                  summary: Validation error
+                  description: 'Request: `PUT /api/workouts/16/exercises/44`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc4918#section-11.2
+                    title: One or more validation errors occurred.
+                    status: 422
+                    errors:
+                      exerciseNumber:
+                      - The ExerciseNumber field is required.
+                    traceId: 00-90e56723e616c7b0f2ab515a386e8a17-850f3b6f7123303e-00
+      security:
+      - Bearer: []
+      description: Available to logged-in users, only inside their own workouts.
+    delete:
+      tags:
+      - WorkoutExercises
+      summary: Remove an exercise from a workout
+      parameters:
+      - name: workoutId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        '204':
+          description: 'No Content. Example request: `DELETE /api/workouts/16/exercises/44`'
+          content:
+            application/json: {}
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                no-token:
+                  summary: No token
+                  description: 'Request: `DELETE /api/workouts/16/exercises/44`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.2
+                    title: Unauthorized
+                    status: 401
+                    traceId: 00-53a1384b26bb7d20ebb04dd7b3fe3563-490d63bdc6d1fc0c-00
+        '404':
+          description: Not Found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                not-found:
+                  summary: Not found
+                  description: 'Request: `DELETE /api/workouts/16/exercises/44`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.5
+                    title: Resource not found
+                    status: 404
+                    detail: Workout exercise with id 44 was not found in workout with id 16.
+                    traceId: 00-c7b5f289b5e4356a895e7cc3a1accb4d-a3fe494726880a3a-00
+      security:
+      - Bearer: []
+      description: Available to logged-in users, only inside their own workouts.
+  /api/workouts/{workoutId}/exercises/{workoutExerciseId}/sets:
+    get:
+      tags:
+      - ExerciseSets
+      summary: List sets of a workout exercise
+      parameters:
+      - name: workoutId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      - name: workoutExerciseId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ExerciseSetDto'
+              examples:
+                success:
+                  summary: Success
+                  description: 'Request: `GET /api/workouts/16/exercises/44/sets`'
+                  value:
+                  - id: 106
+                    workoutExerciseId: 44
+                    setNumber: 1
+                    weightKg: 80.0
+                    reps: 5
+                    _links:
+                      self:
+                        href: /api/workouts/16/exercises/44/sets/106
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                no-token:
+                  summary: No token
+                  description: 'Request: `GET /api/workouts/16/exercises/44/sets`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.2
+                    title: Unauthorized
+                    status: 401
+                    traceId: 00-cdcde52be07ec75453a5b3f6177e7699-c5abfc620639ab92-00
+        '404':
+          description: Not Found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                workout-exercise-not-found:
+                  summary: Workout exercise not found
+                  description: 'Request: `GET /api/workouts/16/exercises/99999/sets`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.5
+                    title: Resource not found
+                    status: 404
+                    detail: Workout exercise with id 99999 was not found in workout with id 16.
+                    traceId: 00-37882548e92d246446180698e055a8df-934fcfea0ff23945-00
+      security:
+      - Bearer: []
+      description: Available to logged-in users, only inside their own workouts.
+    post:
+      tags:
+      - ExerciseSets
+      summary: Add a set to a workout exercise
+      parameters:
+      - name: workoutId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      - name: workoutExerciseId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateExerciseSetDto'
+            examples:
+              success:
+                summary: Success (-> 201)
+                value:
+                  setNumber: 1
+                  weightKg: 80
+                  reps: 5
+              malformed-json:
+                summary: Malformed json (-> 400)
+                value: '{"setNumber":'
+              no-token:
+                summary: No token (-> 401)
+                value:
+                  setNumber: 1
+                  weightKg: 80
+                  reps: 5
+              workout-exercise-not-found:
+                summary: Workout exercise not found (-> 404)
+                value:
+                  setNumber: 1
+                  weightKg: 80
+                  reps: 5
+              duplicate-set-number:
+                summary: Duplicate set number (-> 409)
+                value:
+                  setNumber: 1
+                  weightKg: 80
+                  reps: 5
+              validation-error:
+                summary: Validation error (-> 422)
+                value:
+                  setNumber: 0
+                  weightKg: -10
+                  reps: null
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExerciseSetDto'
+              examples:
+                success:
+                  summary: Success
+                  description: 'Request: `POST /api/workouts/16/exercises/44/sets`'
+                  value:
+                    id: 106
+                    workoutExerciseId: 44
+                    setNumber: 1
+                    weightKg: 80
+                    reps: 5
+                    _links:
+                      self:
+                        href: /api/workouts/16/exercises/44/sets/106
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+              examples:
+                malformed-json:
+                  summary: Malformed json
+                  description: 'Request: `POST /api/workouts/16/exercises/44/sets`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.1
+                    title: One or more validation errors occurred.
+                    status: 400
+                    errors:
+                      setNumber:
+                      - The value has an invalid format or type.
+                    traceId: 00-c2af8500e3354ecefa0b0b573105559c-731e4fbdbd03a200-00
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                no-token:
+                  summary: No token
+                  description: 'Request: `POST /api/workouts/16/exercises/44/sets`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.2
+                    title: Unauthorized
+                    status: 401
+                    traceId: 00-0f49da0893fdf994cc43e2f729f4f4c5-a15343f09b86462f-00
+        '404':
+          description: Not Found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                workout-exercise-not-found:
+                  summary: Workout exercise not found
+                  description: 'Request: `POST /api/workouts/16/exercises/99999/sets`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.5
+                    title: Resource not found
+                    status: 404
+                    detail: Workout exercise with id 99999 was not found in workout with id 16.
+                    traceId: 00-72336ff1da04c984489b8f946f189787-d04a7b57310245e0-00
+        '409':
+          description: Conflict
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                duplicate-set-number:
+                  summary: Duplicate set number
+                  description: 'Request: `POST /api/workouts/16/exercises/44/sets`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.10
+                    title: Conflict
+                    status: 409
+                    detail: Workout exercise with id 44 already has a set with number 1.
+                    traceId: 00-671ed362969bd8005566d417a8cd5683-fc6ebe6f355be388-00
+        '415':
+          description: Unsupported Media Type
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                wrong-content-type:
+                  summary: Wrong content type
+                  description: 'Request: `POST /api/workouts/16/exercises/44/sets (Content-Type: text/plain)`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.16
+                    title: Unsupported Media Type
+                    status: 415
+                    traceId: 00-1d03bf2c56d8d9a9a1ae9c6a389eec7e-9e7bcbab29140c64-00
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+              examples:
+                validation-error:
+                  summary: Validation error
+                  description: 'Request: `POST /api/workouts/16/exercises/44/sets`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc4918#section-11.2
+                    title: One or more validation errors occurred.
+                    status: 422
+                    errors:
+                      reps:
+                      - The Reps field is required.
+                      weightKg:
+                      - The field WeightKg must be between 0 and 1000.
+                      setNumber:
+                      - The field SetNumber must be between 1 and 20.
+                    traceId: 00-d135ecb786edcaad1557c3b18c234eb2-86063f4b7a17370b-00
+      security:
+      - Bearer: []
+      description: Available to logged-in users, only inside their own workouts.
+  /api/workouts/{workoutId}/exercises/{workoutExerciseId}/sets/{id}:
+    get:
+      tags:
+      - ExerciseSets
+      summary: Get a set
+      parameters:
+      - name: workoutId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      - name: workoutExerciseId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExerciseSetDto'
+              examples:
+                success:
+                  summary: Success
+                  description: 'Request: `GET /api/workouts/16/exercises/44/sets/106`'
+                  value:
+                    id: 106
+                    workoutExerciseId: 44
+                    setNumber: 1
+                    weightKg: 80.0
+                    reps: 5
+                    _links:
+                      self:
+                        href: /api/workouts/16/exercises/44/sets/106
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                no-token:
+                  summary: No token
+                  description: 'Request: `GET /api/workouts/16/exercises/44/sets/106`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.2
+                    title: Unauthorized
+                    status: 401
+                    traceId: 00-605be99472cf4949d0653827ca1c7c6b-bf9f2097c300382b-00
+        '404':
+          description: Not Found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                not-found:
+                  summary: Not found
+                  description: 'Request: `GET /api/workouts/16/exercises/44/sets/99999`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.5
+                    title: Resource not found
+                    status: 404
+                    detail: Set with id 99999 was not found in workout exercise with id 44.
+                    traceId: 00-595aa5e20379e49950e444042705b69f-d75988e11260c8b6-00
+      security:
+      - Bearer: []
+      description: Available to logged-in users, only inside their own workouts.
+    put:
+      tags:
+      - ExerciseSets
+      summary: Update a set
+      parameters:
+      - name: workoutId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      - name: workoutExerciseId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateExerciseSetDto'
+            examples:
+              success:
+                summary: Success (-> 200)
+                value:
+                  setNumber: 1
+                  weightKg: 82.5
+                  reps: 4
+              malformed-json:
+                summary: Malformed json (-> 400)
+                value: '{"setNumber":'
+              no-token:
+                summary: No token (-> 401)
+                value:
+                  setNumber: 1
+                  weightKg: 82.5
+                  reps: 4
+              not-found:
+                summary: Not found (-> 404)
+                value:
+                  setNumber: 1
+                  weightKg: 82.5
+                  reps: 4
+              duplicate-set-number:
+                summary: Duplicate set number (-> 409)
+                value:
+                  setNumber: 1
+                  weightKg: 80
+                  reps: 5
+              validation-error:
+                summary: Validation error (-> 422)
+                value:
+                  setNumber: 1
+                  weightKg: null
+                  reps: 0
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExerciseSetDto'
+              examples:
+                success:
+                  summary: Success
+                  description: 'Request: `PUT /api/workouts/16/exercises/44/sets/106`'
+                  value:
+                    id: 106
+                    workoutExerciseId: 44
+                    setNumber: 1
+                    weightKg: 82.5
+                    reps: 4
+                    _links:
+                      self:
+                        href: /api/workouts/16/exercises/44/sets/106
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+              examples:
+                malformed-json:
+                  summary: Malformed json
+                  description: 'Request: `PUT /api/workouts/16/exercises/44/sets/106`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.1
+                    title: One or more validation errors occurred.
+                    status: 400
+                    errors:
+                      setNumber:
+                      - The value has an invalid format or type.
+                    traceId: 00-0f320e7a6b257df1aa6ac60d9398e9d2-b251bd4335ce43b4-00
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                no-token:
+                  summary: No token
+                  description: 'Request: `PUT /api/workouts/16/exercises/44/sets/106`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.2
+                    title: Unauthorized
+                    status: 401
+                    traceId: 00-b5f0c323c369a2d66a8a7f333cfc8948-808cd194aa06ecfc-00
+        '404':
+          description: Not Found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                not-found:
+                  summary: Not found
+                  description: 'Request: `PUT /api/workouts/16/exercises/44/sets/99999`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.5
+                    title: Resource not found
+                    status: 404
+                    detail: Set with id 99999 was not found in workout exercise with id 44.
+                    traceId: 00-34065f774de12cc4a917b66b414e9b29-103a58e78d953593-00
+        '409':
+          description: Conflict
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                duplicate-set-number:
+                  summary: Duplicate set number
+                  description: 'Request: `PUT /api/workouts/16/exercises/44/sets/107`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.10
+                    title: Conflict
+                    status: 409
+                    detail: Workout exercise with id 44 already has a set with number 1.
+                    traceId: 00-012bc96904d81fc369375e18f6b715e6-4b6bd843a1714689-00
+        '415':
+          description: Unsupported Media Type
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                wrong-content-type:
+                  summary: Wrong content type
+                  description: 'Request: `PUT /api/workouts/16/exercises/44/sets/106 (Content-Type: text/plain)`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.16
+                    title: Unsupported Media Type
+                    status: 415
+                    traceId: 00-0bb9e411749d5a2bbfdbbbe726bb547d-72524e6b63871265-00
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+              examples:
+                validation-error:
+                  summary: Validation error
+                  description: 'Request: `PUT /api/workouts/16/exercises/44/sets/106`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc4918#section-11.2
+                    title: One or more validation errors occurred.
+                    status: 422
+                    errors:
+                      reps:
+                      - The field Reps must be between 1 and 100.
+                      weightKg:
+                      - The WeightKg field is required.
+                    traceId: 00-fc92f13b851f33be6730f9ce2f9381b6-78b767bf04873855-00
+      security:
+      - Bearer: []
+      description: Available to logged-in users, only inside their own workouts.
+    delete:
+      tags:
+      - ExerciseSets
+      summary: Delete a set
+      parameters:
+      - name: workoutId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      - name: workoutExerciseId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        '204':
+          description: 'No Content. Example request: `DELETE /api/workouts/16/exercises/44/sets/106`'
+          content:
+            application/json: {}
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                no-token:
+                  summary: No token
+                  description: 'Request: `DELETE /api/workouts/16/exercises/44/sets/106`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.2
+                    title: Unauthorized
+                    status: 401
+                    traceId: 00-e2d37c1e23ea37741eb6f05549aba48e-203e4501646d7995-00
+        '404':
+          description: Not Found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                not-found:
+                  summary: Not found
+                  description: 'Request: `DELETE /api/workouts/16/exercises/44/sets/106`'
+                  value:
+                    type: https://tools.ietf.org/html/rfc9110#section-15.5.5
+                    title: Resource not found
+                    status: 404
+                    detail: Set with id 106 was not found in workout exercise with id 44.
+                    traceId: 00-54a7e2381ac614b4b5bec2c576b121be-844868403531e72d-00
+      security:
+      - Bearer: []
+      description: Available to logged-in users, only inside their own workouts.
+components:
+  schemas:
+    AccessTokenDto:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        tokenType:
+          type: string
+        expiresIn:
+          type: integer
+          format: int32
+    CreateExerciseDto:
+      required:
+      - name
+      - muscleGroup
+      type: object
+      properties:
+        name:
+          maxLength: 100
+          type: string
+        description:
+          maxLength: 1000
+          type:
+          - 'null'
+          - string
+        muscleGroup:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/MuscleGroup'
+    CreateExerciseSetDto:
+      required:
+      - setNumber
+      - weightKg
+      - reps
+      type: object
+      properties:
+        setNumber:
+          maximum: 20
+          minimum: 1
+          type:
+          - 'null'
+          - integer
+          format: int32
+        weightKg:
+          maximum: 1000
+          minimum: 0
+          type:
+          - 'null'
+          - number
+          format: double
+        reps:
+          maximum: 100
+          minimum: 1
+          type:
+          - 'null'
+          - integer
+          format: int32
+    CreateWorkoutDto:
+      required:
+      - date
+      - durationMinutes
+      - title
+      type: object
+      properties:
+        date:
+          type:
+          - 'null'
+          - string
+          format: date
+        durationMinutes:
+          maximum: 600
+          minimum: 1
+          type:
+          - 'null'
+          - integer
+          format: int32
+        title:
+          maxLength: 100
+          type: string
+        description:
+          maxLength: 1000
+          type:
+          - 'null'
+          - string
+    CreateWorkoutExerciseDto:
+      required:
+      - exerciseId
+      - exerciseNumber
+      type: object
+      properties:
+        exerciseId:
+          type:
+          - 'null'
+          - integer
+          format: int32
+        exerciseNumber:
+          maximum: 50
+          minimum: 1
+          type:
+          - 'null'
+          - integer
+          format: int32
+        notes:
+          maxLength: 500
+          type:
+          - 'null'
+          - string
+    ExerciseDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        name:
+          type: string
+        description:
+          type:
+          - 'null'
+          - string
+        muscleGroup:
+          $ref: '#/components/schemas/MuscleGroup'
+        _links:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/LinkDto'
+    ExerciseProgressDto:
+      type: object
+      properties:
+        exerciseId:
+          type: integer
+          format: int32
+        exerciseName:
+          type: string
+        muscleGroup:
+          $ref: '#/components/schemas/MuscleGroup'
+        personalBestKg:
+          type:
+          - 'null'
+          - number
+          format: double
+        totalWorkouts:
+          type: integer
+          format: int32
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProgressEntryDto'
+    ExerciseSetDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        workoutExerciseId:
+          type: integer
+          format: int32
+        setNumber:
+          type: integer
+          format: int32
+        weightKg:
+          type: number
+          format: double
+        reps:
+          type: integer
+          format: int32
+        _links:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/LinkDto'
+    LinkDto:
+      required:
+      - href
+      type: object
+      properties:
+        href:
+          type: string
+    LoginDto:
+      required:
+      - email
+      - password
+      type: object
+      properties:
+        email:
+          maxLength: 254
+          type: string
+        password:
+          maxLength: 128
+          type: string
+    MuscleGroup:
+      enum:
+      - Chest
+      - Back
+      - Legs
+      - Shoulders
+      - Arms
+      - Core
+    PagedResponseOfWorkoutDto:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkoutDto'
+        page:
+          type: integer
+          format: int32
+        pageSize:
+          type: integer
+          format: int32
+        totalCount:
+          type: integer
+          format: int32
+        totalPages:
+          type: integer
+          format: int32
+        _links:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/LinkDto'
+    ProblemDetails:
+      type: object
+      properties:
+        type:
+          type:
+          - 'null'
+          - string
+        title:
+          type:
+          - 'null'
+          - string
+        status:
+          type:
+          - 'null'
+          - integer
+          format: int32
+        detail:
+          type:
+          - 'null'
+          - string
+        instance:
+          type:
+          - 'null'
+          - string
+    ProgressEntryDto:
+      type: object
+      properties:
+        workoutId:
+          type: integer
+          format: int32
+        date:
+          type: string
+          format: date
+        maxWeightKg:
+          type: number
+          format: double
+        totalReps:
+          type: integer
+          format: int32
+        volumeKg:
+          type: number
+          format: double
+    RegisterDto:
+      required:
+      - email
+      - displayName
+      - password
+      type: object
+      properties:
+        email:
+          maxLength: 254
+          type: string
+        displayName:
+          maxLength: 50
+          type: string
+        password:
+          maxLength: 128
+          minLength: 8
+          type: string
+    UpdateExerciseDto:
+      required:
+      - name
+      - muscleGroup
+      type: object
+      properties:
+        name:
+          maxLength: 100
+          type: string
+        description:
+          maxLength: 1000
+          type:
+          - 'null'
+          - string
+        muscleGroup:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/MuscleGroup'
+    UpdateExerciseSetDto:
+      required:
+      - setNumber
+      - weightKg
+      - reps
+      type: object
+      properties:
+        setNumber:
+          maximum: 20
+          minimum: 1
+          type:
+          - 'null'
+          - integer
+          format: int32
+        weightKg:
+          maximum: 1000
+          minimum: 0
+          type:
+          - 'null'
+          - number
+          format: double
+        reps:
+          maximum: 100
+          minimum: 1
+          type:
+          - 'null'
+          - integer
+          format: int32
+    UpdateWorkoutDto:
+      required:
+      - date
+      - durationMinutes
+      - title
+      type: object
+      properties:
+        date:
+          type:
+          - 'null'
+          - string
+          format: date
+        durationMinutes:
+          maximum: 600
+          minimum: 1
+          type:
+          - 'null'
+          - integer
+          format: int32
+        title:
+          maxLength: 100
+          type: string
+        description:
+          maxLength: 1000
+          type:
+          - 'null'
+          - string
+    UpdateWorkoutExerciseDto:
+      required:
+      - exerciseNumber
+      type: object
+      properties:
+        exerciseNumber:
+          maximum: 50
+          minimum: 1
+          type:
+          - 'null'
+          - integer
+          format: int32
+        notes:
+          maxLength: 500
+          type:
+          - 'null'
+          - string
+    UserDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        email:
+          type: string
+        displayName:
+          type: string
+        role:
+          $ref: '#/components/schemas/UserRole'
+    UserRole:
+      enum:
+      - User
+      - Admin
+    ValidationProblemDetails:
+      type: object
+      properties:
+        type:
+          type:
+          - 'null'
+          - string
+        title:
+          type:
+          - 'null'
+          - string
+        status:
+          type:
+          - 'null'
+          - integer
+          format: int32
+        detail:
+          type:
+          - 'null'
+          - string
+        instance:
+          type:
+          - 'null'
+          - string
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+    WorkoutDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        date:
+          type: string
+          format: date
+        durationMinutes:
+          type: integer
+          format: int32
+        title:
+          type: string
+        description:
+          type:
+          - 'null'
+          - string
+        _links:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/LinkDto'
+    WorkoutExerciseDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        workoutId:
+          type: integer
+          format: int32
+        exerciseId:
+          type: integer
+          format: int32
+        exerciseName:
+          type: string
+        exerciseNumber:
+          type: integer
+          format: int32
+        notes:
+          type:
+          - 'null'
+          - string
+        _links:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/LinkDto'
+  securitySchemes:
+    Bearer:
+      type: http
+      description: JWT access token returned by login or refresh.
+      scheme: bearer
+      bearerFormat: JWT
+tags:
+- name: Auth
+  description: Registration, login, token refresh and logout
+- name: Exercises
+  description: Shared exercise catalog and progress reports
+- name: Workouts
+  description: The logged-in user's workouts
+- name: WorkoutExercises
+  description: Exercises inside a workout
+- name: ExerciseSets
+  description: Sets of a workout exercise
+servers:
+- url: https://gymtrack-mvrq.onrender.com
+  description: Production (Render)
+- url: https://localhost:7160
+  description: Local development
